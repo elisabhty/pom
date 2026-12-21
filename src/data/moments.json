@@ -1,0 +1,624 @@
+{
+ "fr": {
+  "intro": {
+   "dur": 20.27,
+   "lines": [
+    [
+     0,
+     "Installe-toi. Pose ton téléphone, ou garde-le contre toi."
+    ],
+    [
+     4.6,
+     "On inspire ensemble…"
+    ],
+    [
+     5.84,
+     "et on souffle, tout doucement."
+    ],
+    [
+     10.52,
+     "Encore une fois, on inspire…"
+    ],
+    [
+     12.36,
+     "et on souffle."
+    ],
+    [
+     15.9,
+     "Voilà. Maintenant, je te raconte une journée."
+    ],
+    [
+     19.32,
+     "C’est la tienne."
+    ]
+   ]
+  },
+  "work": {
+   "dur": 25.89,
+   "lines": [
+    [
+     0,
+     "C’est un mardi."
+    ],
+    [
+     1.48,
+     "Tu pousses la porte, et quelqu’un te dit bonjour par ton prénom."
+    ],
+    [
+     5.32,
+     "Sur ton bureau, il y a le projet que tu voulais tant."
+    ],
+    [
+     8.36,
+     "Tu l’ouvres, et tu sais quoi faire."
+    ],
+    [
+     11.0,
+     "À onze heures, tu parles en réunion. Ta voix est posée."
+    ],
+    [
+     14.42,
+     "On t’écoute, on note ce que tu dis."
+    ],
+    [
+     17.02,
+     "Le soir, tu fermes ton ordinateur à l’heure."
+    ],
+    [
+     19.8,
+     "Dans la rue, tu souris sans raison précise."
+    ],
+    [
+     22.74,
+     "Tu fais un travail qui te ressemble."
+    ],
+    [
+     24.52,
+     "Et ça se voit."
+    ]
+   ]
+  },
+  "love": {
+   "dur": 25.63,
+   "lines": [
+    [
+     0,
+     "C’est un dimanche matin."
+    ],
+    [
+     1.84,
+     "Il y a deux tasses sur la table, et de la lumière sur les draps."
+    ],
+    [
+     5.7,
+     "Quelqu’un rit dans la cuisine."
+    ],
+    [
+     7.82,
+     "Tu n’as rien à prouver, rien à deviner."
+    ],
+    [
+     10.5,
+     "On te demande comment tu as dormi, et on écoute ta réponse."
+    ],
+    [
+     14.26,
+     "Plus tard, vous marchez sans parler, et le silence est doux."
+    ],
+    [
+     18.2,
+     "Une main trouve la tienne, sans y penser."
+    ],
+    [
+     21.16,
+     "Tu te sens à ta place."
+    ],
+    [
+     22.84,
+     "Tu aimes, et on t’aime. Simplement."
+    ]
+   ]
+  },
+  "money": {
+   "dur": 24.92,
+   "lines": [
+    [
+     0,
+     "C’est la fin du mois."
+    ],
+    [
+     1.5,
+     "Tu ouvres ton compte, et ton ventre reste calme."
+    ],
+    [
+     4.8,
+     "Tout est payé. Il reste de quoi, et tu sais pour quoi."
+    ],
+    [
+     8.54,
+     "Tu mets un peu de côté, comme chaque mois, sans y penser."
+    ],
+    [
+     11.84,
+     "À midi, tu invites une amie à déjeuner, et tu regardes à peine l’addition."
+    ],
+    [
+     16.34,
+     "Ce n’est pas le chiffre qui te fait sourire. C’est l’espace."
+    ],
+    [
+     19.72,
+     "Tu choisis. Tu respires."
+    ],
+    [
+     22.04,
+     "L’argent est devenu un outil, posé dans ta main."
+    ]
+   ]
+  },
+  "self": {
+   "dur": 26.04,
+   "lines": [
+    [
+     0,
+     "Tu passes devant un miroir, et tu t’arrêtes."
+    ],
+    [
+     2.84,
+     "Pas pour corriger. Pour te dire bonjour."
+    ],
+    [
+     6.38,
+     "Tes épaules descendent toutes seules."
+    ],
+    [
+     8.46,
+     "Aujourd’hui, tu dis non une fois, sans t’excuser."
+    ],
+    [
+     11.78,
+     "Tu dis oui une fois, avec le cœur qui bat."
+    ],
+    [
+     15.2,
+     "Quelqu’un te fait un compliment, et tu réponds juste : merci."
+    ],
+    [
+     19.3,
+     "Le soir, tu repenses à ta journée. Tu ne cherches pas l’erreur."
+    ],
+    [
+     23.06,
+     "Tu te tiens compagnie."
+    ],
+    [
+     24.44,
+     "Et c’est une belle compagnie."
+    ]
+   ]
+  },
+  "home": {
+   "dur": 27.17,
+   "lines": [
+    [
+     0,
+     "La clé tourne, et tu connais déjà ce bruit."
+    ],
+    [
+     3.76,
+     "L’entrée sent le bois, et un peu le café."
+    ],
+    [
+     6.62,
+     "Tu poses ton sac au même endroit que d’habitude."
+    ],
+    [
+     9.4,
+     "La lumière du soir traverse la grande pièce jusqu’à tes pieds."
+    ],
+    [
+     13.1,
+     "Il y a ton fauteuil, tes livres, la plante que tu as sauvée."
+    ],
+    [
+     17.08,
+     "Par la fenêtre, un arbre bouge lentement."
+    ],
+    [
+     20.28,
+     "Tu fais le tour, une pièce après l’autre, la main sur les murs."
+    ],
+    [
+     24.26,
+     "Ici, tout peut attendre."
+    ],
+    [
+     26.16,
+     "Tu es chez toi."
+    ]
+   ]
+  },
+  "travel": {
+   "dur": 24.69,
+   "lines": [
+    [
+     0,
+     "L’air est différent, tu le sens dès la première seconde."
+    ],
+    [
+     3.5,
+     "Plus chaud, un peu salé."
+    ],
+    [
+     6.14,
+     "Tes chaussures sont pleines de sable, et tu n’as pas regardé l’heure depuis ce matin."
+    ],
+    [
+     10.22,
+     "Au marché, tu goûtes un fruit dont tu ne connais pas le nom."
+    ],
+    [
+     13.3,
+     "Quelqu’un t’indique le chemin avec les mains, et vous riez."
+    ],
+    [
+     16.54,
+     "Le soir, la mer devient rose."
+    ],
+    [
+     19.7,
+     "Tu avais imaginé cet endroit cent fois."
+    ],
+    [
+     22.34,
+     "Maintenant, il y a ton ombre dessus."
+    ]
+   ]
+  },
+  "turn": {
+   "dur": 2.27,
+   "lines": [
+    [
+     0,
+     "Et maintenant, c’est toi qui le dis."
+    ]
+   ]
+  },
+  "outro": {
+   "dur": 13.01,
+   "lines": [
+    [
+     0,
+     "Garde cette image un instant."
+    ],
+    [
+     1.86,
+     "Où est-ce que tu la sens, dans ton corps ?"
+    ],
+    [
+     4.98,
+     "Respire une dernière fois avec elle."
+    ],
+    [
+     7.88,
+     "Et aujourd’hui, fais un petit pas vers elle. Un seul."
+    ],
+    [
+     12.12,
+     "À demain."
+    ]
+   ]
+  }
+ },
+ "en": {
+  "intro": {
+   "dur": 19.88,
+   "lines": [
+    [
+     0,
+     "Get comfortable. Set your phone down, or hold it close."
+    ],
+    [
+     4.92,
+     "Let’s breathe in together…"
+    ],
+    [
+     6.86,
+     "and out, nice and slow."
+    ],
+    [
+     10.74,
+     "One more time, in…"
+    ],
+    [
+     12.38,
+     "and out."
+    ],
+    [
+     15.86,
+     "Good. Now let me tell you about a day."
+    ],
+    [
+     18.9,
+     "It’s yours."
+    ]
+   ]
+  },
+  "work": {
+   "dur": 29.39,
+   "lines": [
+    [
+     0,
+     "It’s a Tuesday."
+    ],
+    [
+     1.6,
+     "You push the door open, and someone says good morning, by name."
+    ],
+    [
+     6.08,
+     "On your desk is the project you wanted so badly."
+    ],
+    [
+     9.46,
+     "You open it, and you know exactly where to start."
+    ],
+    [
+     12.76,
+     "At eleven, you speak up in the meeting. Your voice is steady."
+    ],
+    [
+     16.56,
+     "People listen. Someone writes down what you said."
+    ],
+    [
+     19.88,
+     "That evening, you close your laptop on time."
+    ],
+    [
+     23.1,
+     "Out on the street, you catch yourself smiling."
+    ],
+    [
+     26.1,
+     "You do work that feels like you."
+    ],
+    [
+     27.88,
+     "And it shows."
+    ]
+   ]
+  },
+  "love": {
+   "dur": 27.09,
+   "lines": [
+    [
+     0,
+     "It’s Sunday morning."
+    ],
+    [
+     1.72,
+     "There are two cups on the table, and light across the sheets."
+    ],
+    [
+     5.76,
+     "Someone is laughing in the kitchen."
+    ],
+    [
+     8.1,
+     "You have nothing to prove, and nothing to decode."
+    ],
+    [
+     11.26,
+     "They ask how you slept, and they wait for the answer."
+    ],
+    [
+     14.52,
+     "Later, you walk without talking, and the quiet is easy."
+    ],
+    [
+     18.64,
+     "A hand finds yours, without thinking about it."
+    ],
+    [
+     21.6,
+     "You feel right where you belong."
+    ],
+    [
+     23.76,
+     "You love, and you are loved. Simple as that."
+    ]
+   ]
+  },
+  "money": {
+   "dur": 27.25,
+   "lines": [
+    [
+     0,
+     "It’s the end of the month."
+    ],
+    [
+     1.84,
+     "You open your account, and your stomach stays calm."
+    ],
+    [
+     5.46,
+     "Everything is paid. There’s some left, and you know what it’s for."
+    ],
+    [
+     9.74,
+     "You set a little aside, like every month, without thinking twice."
+    ],
+    [
+     13.86,
+     "At noon you take a friend to lunch, and you barely look at the check."
+    ],
+    [
+     17.72,
+     "It isn’t the number that makes you smile. It’s the room."
+    ],
+    [
+     21.06,
+     "You get to choose. You get to breathe."
+    ],
+    [
+     24.18,
+     "Money is a tool now, resting in your hand."
+    ]
+   ]
+  },
+  "self": {
+   "dur": 26.51,
+   "lines": [
+    [
+     0,
+     "You walk past a mirror, and you stop."
+    ],
+    [
+     2.96,
+     "Not to fix anything. Just to say hi."
+    ],
+    [
+     6.14,
+     "Your shoulders drop on their own."
+    ],
+    [
+     8.36,
+     "Today you say no once, without apologizing."
+    ],
+    [
+     11.72,
+     "You say yes once, with your heart pounding."
+    ],
+    [
+     14.94,
+     "Someone gives you a compliment, and all you say is: thank you."
+    ],
+    [
+     19.18,
+     "That night, you think back on your day. You don’t go looking for the mistake."
+    ],
+    [
+     23.56,
+     "You keep yourself company."
+    ],
+    [
+     24.66,
+     "And it’s good company."
+    ]
+   ]
+  },
+  "home": {
+   "dur": 28.53,
+   "lines": [
+    [
+     0,
+     "The key turns, and you already know that sound."
+    ],
+    [
+     3.96,
+     "The hallway smells like wood, and a little like coffee."
+    ],
+    [
+     7.54,
+     "You drop your bag in its usual spot."
+    ],
+    [
+     9.98,
+     "Evening light crosses the big room, all the way to your feet."
+    ],
+    [
+     13.86,
+     "There’s your chair, your books, the plant you brought back to life."
+    ],
+    [
+     17.78,
+     "Outside the window, a tree moves slowly."
+    ],
+    [
+     20.78,
+     "You walk through, one room at a time, your hand along the walls."
+    ],
+    [
+     24.56,
+     "In here, everything else can wait."
+    ],
+    [
+     27.62,
+     "You’re home."
+    ]
+   ]
+  },
+  "travel": {
+   "dur": 24.69,
+   "lines": [
+    [
+     0,
+     "The air is different. You notice it right away."
+    ],
+    [
+     3.46,
+     "Warmer, a little salty."
+    ],
+    [
+     6.08,
+     "Your shoes are full of sand, and you haven’t checked the time since this morning."
+    ],
+    [
+     10.3,
+     "At the market, you taste a fruit you can’t name."
+    ],
+    [
+     13.38,
+     "Someone gives you directions with their hands, and you both laugh."
+    ],
+    [
+     17.02,
+     "In the evening, the sea turns pink."
+    ],
+    [
+     20.2,
+     "You pictured this place a hundred times."
+    ],
+    [
+     22.88,
+     "Now your shadow is standing in it."
+    ]
+   ]
+  },
+  "turn": {
+   "dur": 2.04,
+   "lines": [
+    [
+     0,
+     "And now, you say it."
+    ]
+   ]
+  },
+  "outro": {
+   "dur": 13.79,
+   "lines": [
+    [
+     0,
+     "Hold on to that picture for a moment."
+    ],
+    [
+     2.48,
+     "Where do you feel it in your body?"
+    ],
+    [
+     5.06,
+     "Breathe with it one last time."
+    ],
+    [
+     7.76,
+     "And today, take one small step toward it. Just one."
+    ],
+    [
+     12.62,
+     "See you tomorrow."
+    ]
+   ]
+  }
+ }
+}

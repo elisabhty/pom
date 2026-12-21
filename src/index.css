@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+@theme {
+  --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3); --color-ground: var(--ground); --color-card: var(--card); --color-line: var(--line); --color-fill: var(--fill);
+  --color-sun: #ffc531; --color-sunink: #3a2300; --color-leaf: var(--leaf); --color-leafsoft: var(--leafsoft); --color-blush: var(--blush); --color-sky: #b9cdf5; --color-night: #17183a;
+  --font-round: ui-rounded, 'SF Pro Rounded', 'Nunito Variable', system-ui, sans-serif;
+  --font-story: ui-serif, 'New York', 'Newsreader Variable', Georgia, serif;
+}
+:root {
+  color-scheme: light; --ink: #2b1d3f; --ink2: #5d5172; --ink3: #746a86; --ground: #f1f3fb; --card: #ffffff; --line: rgba(43, 29, 63, .1); --fill: rgba(70, 66, 130, .08); --leaf: #3f7a45; --leafsoft: #dff0dc; --blush: #d2553a;
+  --glass: rgba(255, 255, 255, .8); --glassline: rgba(255, 255, 255, .7); --shadow: 0 1px 2px rgba(40, 30, 80, .05), 0 8px 24px -10px rgba(40, 30, 80, .16); --spring: cubic-bezier(.32, 1.28, .5, 1); --out: cubic-bezier(.22, .8, .28, 1);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --kb: 0px;
+}
+:root[data-dark='1'] { color-scheme: dark; --ink: #f4f1ff; --ink2: #bdb6d6; --ink3: #a39cc0; --ground: #131430; --card: #20224a; --line: rgba(230, 225, 255, .13); --fill: rgba(200, 200, 255, .13); --leaf: #9ed69b; --leafsoft: #27443a; --blush: #ff9d80; --glass: rgba(38, 40, 84, .82); --glassline: rgba(255, 255, 255, .14); --shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 10px 26px -10px rgba(0, 0, 0, .5) }
+@media (prefers-contrast: more) { :root { --ink2: #3d3154; --ink3: #4a3f60; --line: rgba(43, 29, 63, .35) } :root[data-dark='1'] { --ink2: #e2ddf5; --ink3: #d5cfec; --line: rgba(230, 225, 255, .4) } }
+@layer base {
+html { font-family: var(--font-round); -webkit-text-size-adjust: 100%; background: var(--ground); font-size: calc(16px * var(--dt, 1)) }
+html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none }
+p { text-wrap: pretty }
+body { margin: 0; font-weight: 500; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent }
+button { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, #5a7bf0 80%, transparent); outline-offset: 2px }
+h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none }
+input, textarea { font: inherit; color: inherit }
+textarea { resize: none }
+}
+.app { position: fixed; inset: 0; overflow: hidden; isolation: isolate }
+/* Sur un grand écran, l'appli tient dans un iPhone */
+@media (min-width: 560px) and (min-height: 600px) { body { display: grid; place-items: center; background: #cfdaf6 } :root[data-dark='1'] body { background: #0d0e24 } #root { display: grid; place-items: center; width: 100% } .app { position: relative; inset: auto; width: 393px; height: min(852px, calc(100vh - 32px)); border-radius: 46px; box-shadow: 0 30px 80px -20px rgba(30, 30, 90, .45), 0 0 0 9px #14132b } }
+.scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none }
+.scroll::-webkit-scrollbar { display: none }
+.press { transition: transform .18s var(--out), opacity .18s, background-color .2s }
+.press:active { transform: scale(.965) }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 0 0 .5px var(--glassline), 0 8px 28px -10px rgba(30, 25, 70, .3) }
+:root.solid .glass { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none }
+.card { background: var(--card); border-radius: 24px; box-shadow: var(--shadow) }
+.btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.375rem; padding: .7rem 1.25rem; border-radius: 999px; font-weight: 800; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.005em }
+.btn-sun { background: #ffc531; color: #3a2300; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 22px -10px rgba(222, 150, 0, .75) }
+.btn-sun:disabled { background: var(--fill); color: var(--ink3); box-shadow: none; cursor: default }
+.btn-soft { background: var(--fill); color: var(--ink) }
+.btn-plain { color: var(--ink2); font-weight: 700; min-height: 2.75rem }
+.h1 { font-size: 2.05rem; line-height: 1.1; font-weight: 850; letter-spacing: -.022em; text-wrap: balance }
+.h2 { font-size: 1.625rem; line-height: 1.15; font-weight: 850; letter-spacing: -.018em; text-wrap: balance }
+.h3 { font-size: 1.1875rem; line-height: 1.25; font-weight: 800; letter-spacing: -.01em }
+.story { font-family: var(--font-story); font-weight: 500; letter-spacing: -.008em; text-wrap: balance }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) } }
+@keyframes pop { from { opacity: 0; transform: scale(.86) } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes sheet { from { transform: translateY(100%) } }
+@keyframes drift { from { transform: translateX(-3%) } to { transform: translateX(3%) } }
+@keyframes ring { from { transform: scale(.72); opacity: .7 } to { transform: scale(1.35); opacity: 0 } }
+@keyframes growIn { from { transform: scale(.2) translateY(20%); opacity: 0 } }
+@keyframes swayP { from { transform: rotate(-1.6deg) } to { transform: rotate(1.6deg) } }
+.rise { animation: rise .55s var(--out) both }
+.pop { animation: pop .42s var(--spring) both }
+.fade { animation: fade .4s ease both }
+.sway { transform-origin: 50% 98%; animation: swayP 3.4s ease-in-out infinite alternate }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
+.seek { appearance: none; -webkit-appearance: none; height: 28px; background: transparent; display: block }
+.seek::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, #ffc531 var(--k), rgba(255, 255, 255, .28) var(--k)) }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .3) }
+.seek::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, #ffc531 var(--k), rgba(255, 255, 255, .28) var(--k)) }
+.seek::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff }
+.tabfade { background: linear-gradient(0deg, var(--ground) 34%, transparent); pointer-events: none }
