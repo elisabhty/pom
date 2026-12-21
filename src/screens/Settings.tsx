@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { get, initial, set, useStore } from '../lib/store'
 import { clearVoices } from '../lib/db'
-import { isNative, openSettings, planReminders, shareFile } from '../lib/native'
+import { isNative, openLegal, openSettings, planReminders, shareFile } from '../lib/native'
 import { manage, restore, storeReady } from '../lib/plus'
-import { base, Btn, Pose, Sheet, Switch, tap, useNav, useT } from '../ui/kit'
+import { Btn, Pose, Sheet, Switch, tap, useNav, useT } from '../ui/kit'
 import { Chev } from '../ui/Icons'
 export function Settings() {
   const t = useT(), nav = useNav(); const s = useStore((x) => x); const [denied, setDenied] = useState(false); const [wipe, setWipe] = useState(false); const two = (n: number) => String(n).padStart(2, '0'); const fr = s.lang === 'fr'
@@ -20,7 +20,7 @@ export function Settings() {
       {G({ title: t.set.app, children: <>{sw(t.set.remind, s.remind.on, (v) => void remind({ on: v }))}{s.remind.on && <label className="flex min-h-13 items-center gap-3 px-4 py-2 text-[1.0625rem] font-bold"><span className="flex-1">{t.set.at}</span><input type="time" value={`${two(s.remind.h)}:${two(s.remind.m)}`} onChange={(e) => { const [h, m] = e.target.value.split(':').map(Number); if (!Number.isNaN(h)) void remind({ h, m }) }} className="min-h-10 rounded-xl bg-fill px-3 font-extrabold" /></label>}{sw(t.set.sound, s.sound, (v) => set({ sound: v }))}{sw(t.set.haptics, s.haptics, (v) => set({ haptics: v }))}{sw(t.set.music, s.music, (v) => set({ music: v }))}{go(t.set.replay, () => { set({ onboarded: false }) })}</> })}
       {(denied || (!isNative && s.remind.on)) && <p role="status" className="mt-2 px-4 text-[.875rem] leading-snug text-ink2">{denied ? <button type="button" className="text-left font-bold text-blush underline underline-offset-2" onClick={() => void openSettings()}>{t.set.denied}</button> : t.set.web}</p>}
       {G({ title: 'Pom+', children: <>{go(t.set.plus, () => nav.open({ k: 'plus' }), <span className="font-bold text-ink2">{s.plus ? t.set.plusOn : t.set.plusOff}</span>)}{storeReady && go(t.set.manage, () => void manage())}{storeReady && go(t.set.restore, () => void restore().then(() => nav.toast(t.set.restored)).catch(() => nav.toast(t.plus.err)))}</> })}
-      {G({ title: t.set.data, children: <>{go(t.set.export, exp)}{go(t.set.privacy, () => window.open(`${base}legal/${fr ? 'confidentialite' : 'privacy'}.html`, '_blank'))}{go(t.set.terms, () => window.open(`${base}legal/${fr ? 'conditions' : 'terms'}.html`, '_blank'))}{go(t.set.wipe, () => setWipe(true), undefined, true)}</> })}
+      {G({ title: t.set.data, children: <>{go(t.set.export, exp)}{go(t.set.privacy, () => openLegal(fr, 'privacy'))}{go(t.set.terms, () => openLegal(fr, 'terms'))}{go(t.set.wipe, () => setWipe(true), undefined, true)}</> })}
       <p className="mt-3 px-4 text-[.875rem] leading-snug text-ink2">{t.set.local}</p><p className="mt-5 px-4 text-[.875rem] leading-snug text-ink2">{t.set.care}</p><p className="mt-5 text-center text-[.8125rem] font-bold text-ink3">Pom, {t.set.version.toLowerCase()} 1.0</p>
     </Sheet>)
 }

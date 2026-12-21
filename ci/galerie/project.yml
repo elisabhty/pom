@@ -1,0 +1,22 @@
+# Une petite appli qui dessine les widgets pour en faire des captures (GitHub Actions, sur un Mac). Fabriquée par xcodegen.
+name: Galerie
+options:
+  bundleIdPrefix: com.getupworkspace.pom
+  deploymentTarget: { iOS: "17.0" }
+targets:
+  Galerie:
+    type: application
+    platform: iOS
+    sources:
+      - path: Galerie.swift
+      - path: ../../ios/App/Shared
+      - path: ../../ios/App/PomWidgets
+        excludes: [PomWidgetsBundle.swift, Info.plist, "*.entitlements"]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.getupworkspace.pom.galerie
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""

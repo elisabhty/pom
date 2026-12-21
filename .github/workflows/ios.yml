@@ -1,0 +1,60 @@
+name: iOS (compilation et captures)
+# Sur un Mac de GitHub : vérifie que l'appli iPhone et ses widgets se compilent, l'ouvre dans le simulateur et en fait des captures.
+on:
+  push:
+    branches: [main, 'ios-*']
+    paths: ['ios/**', 'ci/**', 'package.json', 'capacitor.config.ts', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  appli:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx vite build && npx cap sync ios
+      - name: Compiler l'appli et ses widgets (simulateur)
+        run: |
+          mkdir -p captures
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/appli.log" 2>&1 || true
+          grep -E "error:|\*\* BUILD" "$RUNNER_TEMP/appli.log" | sort -u | head -60 | tee ../../captures/journal.txt
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/appli.log"
+      - name: Compiler la galerie des widgets
+        run: |
+          brew install xcodegen > /dev/null
+          cd ci/galerie && xcodegen generate
+          xcodebuild -project Galerie.xcodeproj -scheme Galerie -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dg" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/galerie.log" 2>&1 || true
+          grep -E "error:|\*\* BUILD" "$RUNNER_TEMP/galerie.log" | sort -u | head -40 | tee -a ../../captures/journal.txt
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/galerie.log"
+      - name: Captures dans le simulateur
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          t = [x for k, v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          print(([x for x in t if 'Pro' in x['name'] and 'Max' not in x['name']] or t)[0]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dg/Build/Products/Debug-iphonesimulator/Galerie.app"
+          xcrun simctl launch "$UDID" com.getupworkspace.pom.galerie; sleep 5
+          xcrun simctl io "$UDID" screenshot captures/widgets.png
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$UDID" com.getupworkspace.pom; sleep 14
+          xcrun simctl io "$UDID" screenshot captures/appli.png
+          for f in captures/*.png; do sips -Z 1700 "$f" > /dev/null; done
+      - name: Déposer les captures sur la branche tmp-captures
+        if: always()
+        run: |
+          cd captures && git init -q -b tmp-captures
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Captures ($GITHUB_SHA)"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" tmp-captures

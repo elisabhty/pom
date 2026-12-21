@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CONTENT, FEELS, THEMES, type Feel, type Theme } from '../data/content'
 import { complete, get, plant, set, useStore } from '../lib/store'
 import { sayWant } from '../lib/growth.js'
-import { planReminders } from '../lib/native'
+import { openLegal, planReminders } from '../lib/native'
 import { Pom, type Mood, type PomHandle } from '../ui/Pom'
 import { Seeds } from '../ui/Seeds'
 import { Scene, type Part } from '../ui/Scene'
@@ -24,7 +24,7 @@ export function Onboarding({ part, onDone }: { part: Part; onDone: () => void })
     <div className="absolute inset-0"><Scene part={part} className="absolute inset-0" y={70} /><Seeds ambient={0.35} />
       <div className="absolute inset-x-0 flex justify-center" style={{ top: 'calc(var(--st) + 12px)' }}><div className="glass flex rounded-full p-1 text-[.875rem] font-extrabold">{(['fr', 'en'] as const).map((l) => <button key={l} type="button" lang={l} aria-pressed={st.lang === l} onClick={tap(() => set({ lang: l }))} className="min-h-9 rounded-full px-4" style={{ background: st.lang === l ? 'var(--card)' : 'transparent' }}>{l === 'fr' ? 'Français' : 'English'}</button>)}</div></div>
       <button type="button" aria-label="Pom" onClick={() => pom.current?.poke()} className="absolute left-1/2 w-[min(100%,430px)] -translate-x-1/2" style={{ bottom: '30%' }}><Pom ref={pom} mood={mood} follow shadow night={part === 'night'} className="w-full" /></button>
-      <div className="absolute inset-x-0 bottom-0 rounded-t-[34px] bg-ground px-6 pt-7 text-center" style={{ paddingBottom: 'calc(max(var(--sb), 14px) + 8px)' }}><h1 className="h1">{t.onb.hi}</h1><p className="mx-auto mt-2 max-w-[21rem] text-[1.0625rem] leading-snug text-ink2 text-balance">{t.onb.hiSub}</p><Btn className="mt-5" onClick={next}>{t.onb.start}</Btn><p className="mt-3 text-[.75rem] leading-snug text-ink3"><a className="underline underline-offset-2" href={`${base}legal/${st.lang === 'fr' ? 'conditions' : 'terms'}.html`} target="_blank" rel="noreferrer">{t.onb.legal}</a></p></div>
+      <div className="absolute inset-x-0 bottom-0 rounded-t-[34px] bg-ground px-6 pt-7 text-center" style={{ paddingBottom: 'calc(max(var(--sb), 14px) + 8px)' }}><h1 className="h1">{t.onb.hi}</h1><p className="mx-auto mt-2 max-w-[21rem] text-[1.0625rem] leading-snug text-ink2 text-balance">{t.onb.hiSub}</p><Btn className="mt-5" onClick={next}>{t.onb.start}</Btn><p className="mt-3 text-[.75rem] leading-snug text-ink3"><button type="button" className="min-h-8 underline underline-offset-2" onClick={() => openLegal(st.lang === 'fr', 'terms')}>{t.onb.legal}</button></p></div>
     </div>)
   const can = s === 'name' ? true : s === 'themes' ? th.length > 0 : s === 'feel' ? fe.length > 0 : s === 'wish' ? wish.trim().length > 3 : true
   const go = () => {

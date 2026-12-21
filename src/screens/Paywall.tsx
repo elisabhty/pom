@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useStore, set } from '../lib/store'
 import { buy, offers, restore, storeReady, type Offer } from '../lib/plus'
-import { buzz } from '../lib/native'
+import { buzz, openLegal } from '../lib/native'
 import { chime } from '../lib/sfx'
-import { base, Btn, Pose, Round, tap, ThemeIcon, useFocusTitle, useNav, useT } from '../ui/kit'
+import { Btn, Pose, Round, tap, ThemeIcon, useFocusTitle, useNav, useT } from '../ui/kit'
 import { Scene } from '../ui/Scene'
 import { Check, X } from '../ui/Icons'
 export function Paywall() {
   const t = useT(), nav = useNav(); const lang = useStore((s) => s.lang), plus = useStore((s) => s.plus); const h = useFocusTitle<HTMLHeadingElement>(); const [o, setO] = useState<Offer[]>([]); const [sel, setSel] = useState<'year' | 'month'>('year'); const [busy, setBusy] = useState(false); const [err, setErr] = useState(false)
   useEffect(() => { void offers(lang).then(setO) }, [lang]); const cur = o.find((x) => x.id === sel)
   const go = async () => { if (!cur) return; setBusy(true); setErr(false); const r = await buy(cur, [t.plus.tl[1][0], t.plus.tl[1][1]]); setBusy(false); if (r === 'ok') { buzz('success'); chime() } else if (r === 'error') setErr(true) }
-  const link = (l: string, f: string) => <a key={l} href={`${base}legal/${f}.html`} target="_blank" rel="noreferrer" className="underline underline-offset-2">{l}</a>
+  const link = (l: string, k: 'privacy' | 'terms') => <button key={k} type="button" onClick={() => openLegal(lang === 'fr', k)} className="min-h-8 underline underline-offset-2">{l}</button>
   return (
     <div className="rise absolute inset-0 flex flex-col bg-ground" role="dialog" aria-modal="true" aria-label="Pom+">
       <div className="scroll min-h-0 flex-1 pb-3">
@@ -23,7 +23,7 @@ export function Paywall() {
         </div>
       </div>
       <div className="shrink-0 px-5 pt-2" style={{ paddingBottom: 'calc(max(var(--sb), 12px) + 4px)' }}>
-        {plus ? <><Btn onClick={nav.close}>{t.cont}</Btn>{!storeReady && <Btn kind="plain" onClick={() => set({ plus: false })}>{t.plus.no}</Btn>}</> : <>{err && <p role="alert" className="mb-2 text-center text-[.9375rem] font-bold text-blush">{t.plus.err}</p>}<Btn disabled={busy || !cur} onClick={() => void go()}>{cur?.trial ? t.plus.ctaTrial : t.plus.cta}</Btn><p className="mt-2 text-center text-[.875rem] leading-snug font-bold text-ink2">{cur ? (cur.trial ? t.plus.after(cur.price) : t.plus.monthly(cur.price)) : ''}</p>{!storeReady && <p className="mt-1 text-center text-[.8125rem] leading-snug text-ink2">{t.plus.preview}</p>}<div className="mt-1.5 flex items-center justify-center gap-4 text-[.8125rem] font-bold text-ink2">{link(t.set.terms, lang === 'fr' ? 'conditions' : 'terms')}{link(t.set.privacy, lang === 'fr' ? 'confidentialite' : 'privacy')}{storeReady && <button type="button" className="min-h-8 underline underline-offset-2" onClick={() => void restore().then(() => nav.toast(t.set.restored)).catch(() => setErr(true))}>{t.set.restore}</button>}</div></>}
+        {plus ? <><Btn onClick={nav.close}>{t.cont}</Btn>{!storeReady && <Btn kind="plain" onClick={() => set({ plus: false })}>{t.plus.no}</Btn>}</> : <>{err && <p role="alert" className="mb-2 text-center text-[.9375rem] font-bold text-blush">{t.plus.err}</p>}<Btn disabled={busy || !cur} onClick={() => void go()}>{cur?.trial ? t.plus.ctaTrial : t.plus.cta}</Btn><p className="mt-2 text-center text-[.875rem] leading-snug font-bold text-ink2">{cur ? (cur.trial ? t.plus.after(cur.price) : t.plus.monthly(cur.price)) : ''}</p>{!storeReady && <p className="mt-1 text-center text-[.8125rem] leading-snug text-ink2">{t.plus.preview}</p>}<div className="mt-1.5 flex items-center justify-center gap-4 text-[.8125rem] font-bold text-ink2">{link(t.set.terms, 'terms')}{link(t.set.privacy, 'privacy')}{storeReady && <button type="button" className="min-h-8 underline underline-offset-2" onClick={() => void restore().then(() => nav.toast(t.set.restored)).catch(() => setErr(true))}>{t.set.restore}</button>}</div></>}
       </div>
     </div>)
 }

@@ -3,6 +3,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Share } from '@capacitor/share'
 import { Filesystem, Directory } from '@capacitor/filesystem'
+import { Browser } from '@capacitor/browser'
 import { DICT } from './i18n'
 import { CONTENT, THEMES } from '../data/content'
 import { dayKey, pick, addDays, stageOf } from './growth.js'
@@ -33,6 +34,9 @@ export async function planReminders(st: State = get()): Promise<'ok' | 'denied' 
 }
 export const remindTrialEnd = async (title: string, body: string) => { if (!isNative) return; await LocalNotifications.schedule({ notifications: [{ id: 900, title, body, schedule: { at: new Date(Date.now() + 5 * 864e5) } }] }).catch(() => {}) }
 export const openSettings = () => Bridge.openSettings().catch(() => {})
+
+/** Pages légales : dans l'appli, en feuille Safari ; sur le web, dans un onglet. */
+export const openLegal = (fr: boolean, k: 'privacy' | 'terms') => { const f = fr ? (k === 'privacy' ? 'confidentialite' : 'conditions') : k; if (isNative) void Browser.open({ url: `https://elisabhty.github.io/pom/legal/${f}.html` }); else window.open(`${import.meta.env.BASE_URL}legal/${f}.html`, '_blank') }
 
 /** Partage par la feuille du système : fichier si possible, sinon téléchargement. */
 export async function shareFile(name: string, blob: Blob, title: string) {
