@@ -4,7 +4,7 @@ import { HEARS, LEVERS, MOODS, OBSTS, SIGNS, THEMES, FEELS } from './types.ts'
 import { TOPIC_KEYS, TOPICS, type Topic } from './topics.ts'
 import { fr } from './fr.ts'
 import { en } from './en.ts'
-import { alone, at, cap, clean, flip, sentence } from './words.ts'
+import { aDire, alone, at, cap, clean, flip, peine, sentence } from './words.ts'
 export const BANK: Record<Lang, Bank> = { fr, en }
 /** pom : la voix de Pom ; in, out : respiration ; note : un papier écrit par la personne ; you : son vœu */
 export type Line = { text: string; id: string | null; kind: 'pom' | 'in' | 'out' | 'note' | 'you'; pause: number; name?: boolean }
@@ -30,7 +30,7 @@ export function statics(l: Lang): { id: string; text: string }[] {
   MOODS.forEach((m) => b.arrive[m].flat().forEach(take)); b.breathe.flat().forEach(take); Object.values(b.fresh).forEach(take); LEVERS.forEach((v) => scr(b.levers[v]))
   THEMES.forEach((t) => { b.scene[t].forEach(take); b.habit[t].forEach(take); b.wishes[t].forEach(take); b.steps[t].flat().forEach((s) => add(b.step.replace('<step>', s))) })
   FEELS.forEach((f) => take(b.feel[f])); OBSTS.forEach((o) => { take(b.obst[o].name); take(b.obst[o].answer); take(b.obst[o].day) }); take(b.obstAny.answer); take(b.obstAny.day)
-  b.wishIntro.forEach(take); [b.wishAloud, b.wishRaw, b.wishSoft, b.quoted, b.far, b.near, b.signWhy].forEach(take); [...SIGNS, ...HEARS].forEach((s) => add(b.sign.replace('<sign>', b.signs[s]))); b.close.forEach(take); b.first.forEach(take)
+  b.wishIntro.forEach(take); [b.wishAloud, b.wishRaw, b.wishSoft, b.quoted, b.far, b.near, b.signWhy, b.signCourt].forEach(take); [...SIGNS, ...HEARS].forEach((s) => add(b.sign.replace('<sign>', b.signs[s]))); b.close.forEach(take); b.first.forEach(take)
   for (const k of ['wait', 'loss'] as const) { b.soft[k].first.forEach(take); scr(b.soft[k].scripts) } [b.answers.people, b.answers.trade].forEach((a) => Object.values(a).forEach((x) => x && take(x)))
   TOPIC_KEYS.forEach((t) => { const w = TOPICS[t][l]; w.scene.forEach(take); w.habit.forEach(take); w.ep?.forEach((x) => x && take(x)); w.steps.flat().forEach((s) => add(b.step.replace('<step>', s))) })
   const n = b.night; n.intro.forEach(take); n.calm.forEach(take); take(n.open); take(n.later); n.wind.flat().forEach(take); take(n.none); n.eps.forEach((e) => { [e.recap, ...(e.a ?? []), ...(e.b ?? []), ...e.lines, ...(e.after ?? []), ...Object.values(e.t ?? {})].forEach((x) => x && take(x)) }); scr(n.free)
@@ -42,7 +42,7 @@ class Writer {
   R: () => number; b: Bank; out: Line[] = []; used: string[] = []; slots: Record<string, string>; c: Ctx; t: Theme; ab: string[]; tl?: Record<Theme, string>; ei: number
   constructor(c: Ctx, t: Theme = c.theme, ab: string[] = [], tl?: Record<Theme, string>, n = 0) {
     this.c = c; this.t = t; this.ab = ab; this.tl = tl; this.ei = n === 0 ? 0 : n === 3 ? 1 : 2; this.R = rand(c.seed); this.b = BANK[c.lang]; const who = c.who && !alone(c.who) ? flip(clean(c.who), c.lang) : ''; const p = c.proofs
-    this.slots = { place: c.place ? at(c.place, c.lang) : '', who, Who: cap(who), detail: c.detail ? flip(clean(c.detail), c.lang) : '', proof: p[0] ? sentence(p[0].text) : '', proof2: p[1] ? sentence(p[1].text) : '', wish: sentence(c.wish), obst: c.obst || c.obstText ? '1' : '', count: b0(this.b, c.count), step: c.step ? clean(c.step.text) : '', season: c.season ? '1' : '', soft: c.soft ? '1' : '', tot: c.early ? '1' : '' }
+    this.slots = { place: c.place ? at(c.place, c.lang) : '', who, Who: cap(who), detail: c.detail ? flip(clean(c.detail), c.lang) : '', proof: p[0] ? sentence(p[0].text) : '', proof2: p[1] ? sentence(p[1].text) : '', wish: aDire(sentence(c.wish), c.lang), obst: c.obst || c.obstText ? '1' : '', count: b0(this.b, c.count), step: c.step ? clean(c.step.text) : '', season: c.season ? '1' : '', soft: c.soft ? '1' : '', tot: c.early ? '1' : '', /* « bas » : la preuve du soir dit une peine */ bas: p[0] && peine(p[0].text, c.lang) ? '1' : '' }
   }
   /** La moins entendue d'abord ; à égalité, au hasard du jour. */
   fresh<T>(list: T[], key: (x: T) => string): T { const s = this.c.said; return list.map((x) => ({ x, k: s[key(x)] ?? -1, r: this.R() })).sort((a, z) => a.k - z.k || a.r - z.r)[0].x }
@@ -81,9 +81,9 @@ class Writer {
 }
 /** Une phrase à la première personne, ou une envie écrite à l'infinitif (« Courir un marathon ») ? */
 export const dit = (w: string, l: Lang) => (l === 'fr' ? /^(je |j[’']|on |nous |mon |ma |mes |il |elle )/i : /^(i |i[’']|we |my |our )/i).test(w)
-const PEOPLE: Topic[] = ['meet', 'couple', 'family', 'speak'], TRADE: Topic[] = ['launch', 'earn', 'sell', 'audience']
+const PEOPLE: Topic[] = ['meet', 'couple', 'family', 'speak'], TRADE: Topic[] = ['launch', 'earn', 'sell', 'audience', 'clients']
 /** La parade au caillou, plus juste quand on connaît le sujet. */
-const answer = (b: Bank, c: Ctx) => (c.obst && c.topic && ((PEOPLE.includes(c.topic) && b.answers.people[c.obst]) || (TRADE.includes(c.topic) && b.answers.trade[c.obst]))) || (c.obst ? b.obst[c.obst].answer : b.obstAny.answer)
+const answer = (b: Bank, c: Ctx) => (c.obst && c.topic && ((PEOPLE.includes(c.topic) && /* « Commence par bonjour » ne va qu'aux inconnus */ !(c.obst === 'start' && c.topic !== 'meet' && c.topic !== 'speak') && b.answers.people[c.obst]) || (TRADE.includes(c.topic) && b.answers.trade[c.obst]))) || (c.obst ? b.obst[c.obst].answer : b.obstAny.answer)
 const MOIS: Record<Lang, RegExp[]> = { fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'].map((m) => new RegExp(`(?<!\\p{L})(en|avant|fin|début|au mois de|d[’']ici|pour|le \\d+) ${m}`, 'iu')), en: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'].map((m) => new RegExp(`(in|by|before|this|end of|early|late) ${m}`, 'i')) }
 const BIENTOT: Record<Lang, RegExp> = { fr: /(avant|d[’']ici|pour|cet?|cette|au|à) (l[’'])?(la )?(été|hiver|automne|printemps|noël|rentrée|semestre|trimestre|mois|année|fin de l[’']année)(?!\p{L})/iu, en: /(before|by|this|next|in the|for) (summer|winter|fall|spring|christmas|semester|month|year|the end of the year)/i }
 /** Le vœu a-t-il une date dans les dix mois ? Alors on n'avance pas d'un an. */
@@ -100,20 +100,22 @@ export function minute(c: Ctx): Piece {
   const f = c.back ? b.fresh.back : d.getMonth() === 0 && d.getDate() <= 3 ? b.fresh.jan : d.getDate() === 1 ? b.fresh.first : d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() % 3 === 1 ? b.fresh.dec : d.getDay() === 1 ? b.fresh.mon : null
   if (f) w.line(f)
   const a = w.fresh(b.arrive[c.mood], (x) => sid(parse(x[0]).text)); w.lines(a); w.used.push(sid(parse(a[0]).text))
-  if (c.lever !== 'body') { const r = w.fresh(b.breathe, (x) => sid(x[0])); w.lines(r); w.used.push(sid(r[0])) }
+  if (c.lever !== 'body') { const r = w.fresh(b.breathe, (x) => sid(x[0])); w.lines(r); w.used.push(sid(r[0])); /* sous tension, un deuxième souffle */ if (c.mood === 'tense') w.lines(b.breathe[(b.breathe.indexOf(r) + 1) % b.breathe.length]) }
   if (c.soft || c.lever === 'care') { const k = c.soft ?? 'wait'; const pool = c.lever === 'body' ? b.levers.body.slice(0, 2) : c.lever === 'proof' && k === 'wait' && w.has('proof') ? b.levers.proof.slice(0, 2) : b.soft[k].scripts; const s = w.fresh(pool, (x) => x.id); w.lines(s.lines); w.used.push(s.id); w.wish(); plan(w, false); const z = w.fresh(b.close, sid); w.line(z); w.used.push(sid(z)); return { lines: w.out, script: s.id, used: w.used } }
   const ok = b.levers[c.lever].filter((s) => (s.need ?? []).every((k) => w.has(k)) && (!s.lines.includes('<step>') || isStep(c)) && (s.id !== 'l4' || c.season)); const s = c.season && c.lever === 'letter' ? b.levers.letter.find((x) => x.id === 'l4')! : w.fresh(ok, (x) => x.id); w.lines(s.lines); w.used.push(s.id)
   w.wish(); plan(w, s.lines.includes('<step>')); const z = w.fresh(b.close, sid); w.line(z); w.used.push(sid(z)); return { lines: w.out, script: s.id, used: w.used }
 }
 /** Le petit pas d'abord. Le signe n'est qu'un clin d'œil, et on le dit. */
-function plan(w: Writer, told: boolean) { const { sign, step } = w.c, b = w.b; if (step && !told) w.step(); if (sign) { if (sign.key) w.line(b.sign.replace('<sign>', b.signs[sign.key])); else if (sign.text) w.out.push({ text: b.sign.replace('<sign>', clean(sign.text)), id: null, kind: 'pom', pause: 1 }); if (step) w.line(b.signWhy) } }
+function plan(w: Writer, told: boolean) { const { sign, step } = w.c, b = w.b; if (step && !told) w.step(); if (sign) { if (sign.key) w.line(b.sign.replace('<sign>', b.signs[sign.key])); else if (sign.text) w.out.push({ text: b.sign.replace('<sign>', clean(sign.text)), id: null, kind: 'pom', pause: 1 }); if (step) { /* l'explication ne se répète pas chaque jour */ const x = w.c.said[sid(b.signWhy)] === undefined ? b.signWhy : b.signCourt; w.line(x); w.used.push(sid(x)) } } }
 /** La toute première écoute : courte, et déjà à elle. */
 export function first(c: Ctx): Piece { const w = new Writer(c); w.name(); for (const x of c.soft ? w.b.soft[c.soft].first : w.b.first) if (x === '<wish>') w.wish(); else if (x !== '<obst>' || !c.obstText) w.line(x); return { lines: w.out, script: 'first', used: w.used } }
+/** La version à lire : l'image du jour, en une ou deux phrases. */
+export function bref(c: Ctx): { lines: string[]; used: string[]; back?: string } { const w = new Writer(c); if (!c.soft) w.line('<saut>'); w.line('<scene>'); return { lines: w.out.map((x) => x.text), used: w.used, ...(c.back ? { back: parse(w.b.fresh.back).text } : {}) } }
 /** L'épisode du soir. « prev » : le choix fait à la fin de l'épisode d'avant. */
 export function episode(c: Ctx, n: number, prev: 0 | 1, ask = true): Piece & { title: string; obj: string; choice?: [string, string]; from: number } {
   const b = BANK[c.lang]; const e = b.night.eps[n]; const w = new Writer(c, c.theme, e ? ((prev ? e.b : e.a) ?? []) : [], e?.t, n); const i = w.fresh(b.night.intro.filter((x) => w.va(x)), sid); w.line(i); w.used.push(sid(i)); w.lines(b.night.calm); const from = w.out.length
   if (e) { if (e.recap) w.line(e.recap); w.lines(e.lines); if (e.choice && ask) w.line(b.night.open); return { lines: w.out, script: 's' + n, used: w.used, title: e.title, obj: e.obj, choice: e.choice, from } }
-  /* l'anniversaire « un an jour pour jour » n'est pas pour un vœu fragile */ const s = w.fresh(c.soft ? b.night.free.filter((x) => x.id !== 'e3') : b.night.free, (x) => x.id); w.lines(s.lines); w.used.push(s.id); return { lines: w.out, script: s.id, used: w.used, title: '', from, obj: ['box', 'bench', 'stools', 'gate', 'letter'][Number(s.id[1]) - 1] }
+  /* l'anniversaire « un an jour pour jour » n'est ni pour un vœu fragile, ni pour un jour de peine */ const s = w.fresh(c.soft || w.has('bas') ? b.night.free.filter((x) => x.id !== 'e3') : b.night.free, (x) => x.id); w.lines(s.lines); w.used.push(s.id); return { lines: w.out, script: s.id, used: w.used, title: '', from, obj: ['box', 'bench', 'stools', 'gate', 'letter'][Number(s.id[1]) - 1] }
 }
 /** Après le choix : une phrase, puis on glisse vers le sommeil. */
 export function windDown(c: Ctx, n: number, choice: 0 | 1 | null): Line[] { const w = new Writer(c); const e = w.b.night.eps[n]; if (choice != null && e?.after) w.line(e.after[choice]); else if (e?.choice) w.line(w.b.night.later); w.lines(w.b.night.wind[Math.floor(w.R() * w.b.night.wind.length)]); return w.out }

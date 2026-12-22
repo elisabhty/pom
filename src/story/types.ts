@@ -33,7 +33,7 @@ export type Bank = {
   arrive: Record<Mood, string[][]>; breathe: string[][]; fresh: { mon: string; first: string; jan: string; dec: string; back: string }
   levers: Record<Arme, Script[]>; scene: Record<Theme, string[]>; habit: Record<Theme, string[]>; feel: Record<Feel, string>
   obst: Record<Obst, { name: string; answer: string; day: string }>; obstAny: { answer: string; day: string }
-  wishIntro: string[]; wishAloud: string; wishRaw: string; wishSoft: string; quoted: string; far: string; near: string; sign: string; signWhy: string; step: string; stepOwn: string; close: string[]; first: string[]
+  wishIntro: string[]; wishAloud: string; wishRaw: string; wishSoft: string; quoted: string; far: string; near: string; sign: string; signWhy: string; signCourt: string; step: string; stepOwn: string; close: string[]; first: string[]
   /** Les vœux qui ne dépendent pas que de la personne : on ne raconte jamais la fin. */
   soft: Record<'wait' | 'loss', { first: string[]; scripts: Script[] }>
   /** Des parades plus justes quand on connaît le sujet. */

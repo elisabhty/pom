@@ -21,6 +21,8 @@ export function useBlow(active: boolean, onGone: () => void) {
     }
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf)
   }, [active, nav.world])
-  const hold = { onPointerDown: (e: React.PointerEvent) => { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); L.current.hold = true }, onPointerUp: () => { L.current.hold = false }, onPointerCancel: () => { L.current.hold = false }, onContextMenu: (e: React.MouseEvent) => e.preventDefault(), onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); L.current.hold = true } }, onKeyUp: () => { L.current.hold = false }, onClick: (e: React.MouseEvent) => { if (e.detail === 0 && !L.current.hold) L.current.auto = 1.8 } }
+  // VoiceOver et le clavier : un seul geste suffit. Au doigt : garder, ou tapoter, chaque petit coup est un petit souffle.
+  const bas = useRef({ t: 0, vo: false })
+  const hold = { onPointerDown: (e: React.PointerEvent) => { bas.current = { t: performance.now(), vo: e.width === 0 && e.height === 0 }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); L.current.hold = true }, onPointerUp: () => { L.current.hold = false }, onPointerCancel: () => { L.current.hold = false }, onContextMenu: (e: React.MouseEvent) => e.preventDefault(), onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); L.current.hold = true } }, onKeyUp: () => { L.current.hold = false }, onClick: (e: React.MouseEvent) => { if (L.current.hold) return; if (e.detail === 0 || bas.current.vo) L.current.auto = 1.8; else if (performance.now() - bas.current.t < 260) L.current.auto = Math.max(L.current.auto, 0.5) } }
   return { mic, start, p, lv, gone, hold }
 }

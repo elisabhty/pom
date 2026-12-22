@@ -15,7 +15,7 @@ function Calme({ titre, haut, bas, children }: { titre: string; haut: ReactNode;
 }
 const Appel = ({ kind = 'soft' }: { kind?: 'sun' | 'soft' }) => { const t = useT(); return <a href={`tel:${t.sos.tel}`} className={`btn btn-${kind} press`}><Phone size={20} />{t.sos.call}</a> }
 /** Les numéros. Ouvert par une phrase explicite, ou par « Parler à quelqu'un » dans les réglages. */
-export function Sos({ onBack, title }: { onBack: () => void; title?: string }) { const t = useT(); return <Calme titre={title ?? t.sos.t} haut={<Heart size={38} on className="mx-auto text-blush" />}><p className="mt-4 mb-8 text-center text-[1.1875rem] leading-[1.45] text-balance">{t.sos.p}</p><Appel kind="sun" /><Btn kind="plain" className="mt-2" onClick={onBack}>{t.sos.back}</Btn></Calme> }
+export function Sos({ onBack, title, p }: { onBack: () => void; title?: string; p?: string }) { const t = useT(); return <Calme titre={title ?? t.sos.t} haut={<Heart size={38} on className="mx-auto text-blush" />}><p className="mt-4 mb-8 text-center text-[1.1875rem] leading-[1.45] text-balance">{nb(p ?? t.sos.p)}</p><Appel kind="sun" /><Btn kind="plain" className="mt-2" onClick={onBack}>{t.sos.back}</Btn></Calme> }
 const Lanterne = () => <img src={`${base}art/th-light.webp`} alt="" draggable={false} className="lanterne mx-auto h-[clamp(96px,17cqh,148px)] drop-shadow-[0_18px_22px_rgba(60,40,110,.22)]" />
 /** « Je n'en peux plus » : de la fatigue, ou quelque chose de plus sombre ? Les numéros sont là quelle que soit la réponse. */
 export function Lourd({ onBack, onGo }: { onBack: () => void; onGo: () => void }) {

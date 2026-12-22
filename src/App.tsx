@@ -23,7 +23,7 @@ import { Ring } from './flows/Ring'
 import { Did, NewWish, Plant, Seen } from './flows/Small'
 import { Welcome } from './flows/Welcome'
 import { PomSheet } from './sheets/Voice'
-import { PickSheet, SoirSheet, WhenSheet } from './sheets/Plan'
+import { ClinSheet, PickSheet, SoirSheet, WhenSheet } from './sheets/Plan'
 import { TopicSheet } from './sheets/Sujets'
 import { LegalSheet } from './sheets/Legal'
 import { Sos } from './flows/Filet'
@@ -57,11 +57,11 @@ export function App() {
   // l'appel de soi : quand les deux derniers pas sont restés en plan, au plus une fois par semaine
   useEffect(() => { const s = get(); if (!onboarded || !s.call || !on(s, 'future') || (s.called && ago(s.called) < 7)) return; const l = Object.keys(s.days).filter((k) => k < today() && s.days[k].step).sort().slice(-2); if (l.length < 2 || l.some((k) => s.days[k].done) || ago(l[1]) > 3) return; const i = setTimeout(() => setFlow((f) => f ?? { k: 'ring' }), 1800); return () => clearTimeout(i) }, [onboarded, day])
   useEffect(() => { const f = (u: string) => { if (!get().onboarded) return; const k = u.replace(/^pom:\/\//, '').replace(/^#/, '').split(/[/?]/)[0]; if (k === 'prairie') go('terre'); else if (k === 'ciel') go('ciel') }; if (location.hash) f(location.hash); void import('@capacitor/app').then(({ App: A }) => A.addListener('appUrlOpen', (e) => f(e.url))).catch(() => {}) }, [go])
-  // un téléphone réglé en sombre : on demande une fois si Pom reste dans la nuit
-  useEffect(() => { if (!onboarded || flow || get().decor || !matchMedia('(prefers-color-scheme: dark)').matches) return; const i = setTimeout(() => { if (get().decor) return; set({ decor: 'sun' }); say(t.set.dark, () => set({ decor: 'night' }), t.yes, true) }, 3500); return () => clearTimeout(i) }, [onboarded, flow, say, t])
+  // un téléphone réglé en sombre : Pom commence dans la nuit, et propose une fois de suivre le soleil
+  useEffect(() => { if (!onboarded || flow || get().decor || !matchMedia('(prefers-color-scheme: dark)').matches) return; const i = setTimeout(() => { if (get().decor) return; set({ decor: 'night' }); say(t.set.dark, () => set({ decor: 'sun' }), t.yes, true) }, 3500); return () => clearTimeout(i) }, [onboarded, flow, say, t])
   // un vœu chiffré : on propose une fois de compter, et rien ne compte sans un oui
   const wm = mainWish(st), but = wm && !wm.goal && !st.asked.includes('goal:' + wm.id) ? goalOf(wm.text) : null
-  useEffect(() => { if (!onboarded || flow || stack.length || !but || !wm || toast) return; const i = setTimeout(() => { set((s) => ({ asked: [...s.asked, 'goal:' + wm.id] })); say(t.wish.goal(amount(but.n, but.unit, lang)) + (lang === 'fr' ? '\u00a0?' : '?'), () => { patchWish(wm.id, { goal: { ...but, at: 0, on: true } }); open({ k: 'wish', id: wm.id }) }, t.yes, true) }, 9000); return () => clearTimeout(i) }, [onboarded, flow, stack.length, wm?.id, !!but, !!toast]) // eslint-disable-line
+  useEffect(() => { if (!onboarded || flow || stack.length || !but || !wm || toast || /* sur la prairie, le bocal est déjà là */ tab !== 'pom') return; const i = setTimeout(() => { set((s) => ({ asked: [...s.asked, 'goal:' + wm.id] })); say(t.wish.goal(amount(but.n, but.unit, lang)) + (lang === 'fr' ? '\u00a0?' : '?'), () => { patchWish(wm.id, { goal: { ...but, at: 0, on: true } }); open({ k: 'wish', id: wm.id }) }, t.yes, true) }, 9000); return () => clearTimeout(i) }, [onboarded, flow, stack.length, wm?.id, !!but, !!toast, tab]) // eslint-disable-line
   const wishes = orderWishes(st.wishes, mainWish(st)?.id), p = puff(st), busy = !!flow || !onboarded, view = useStage((s) => s.view)
   const pile = stack.filter((x) => !x.out).length
   // glisser vers le haut ou le bas change d'étage
@@ -69,7 +69,7 @@ export function App() {
   return (
     <NavCtx.Provider value={nav}>
       <div className="app" onPointerDown={down} onPointerUp={up} onScroll={(e) => { if (e.target === e.currentTarget) e.currentTarget.scrollTop = 0 }}>
-        <World ref={world} pret={pret} part={sky} wishes={wishes} proofs={p.list} size={p.size} label="Pom" onPom={() => { world.current?.poke(); pop(440 + Math.random() * 160); buzz('light'); setTickle((x) => x + 1) }} onPlant={(i) => { if (get().wishes.length > i) { if (i === focusNow()) open({ k: 'wish', id: wishes[i].id }); else stage({ focus: i }) } }} onPick={(x) => { if (x && !flow) open({ k: 'read', id: x.id }) }} />
+        <World ref={world} calme={pile > 0} pret={pret} part={sky} wishes={wishes} proofs={p.list} size={p.size} label="Pom" onPom={() => { world.current?.poke(); pop(440 + Math.random() * 160); buzz('light'); setTickle((x) => x + 1) }} onPlant={(i) => { if (get().wishes.length > i) { if (i === focusNow()) open({ k: 'wish', id: wishes[i].id }); else stage({ focus: i }) } }} onPick={(x) => { if (x && !flow) open({ k: 'read', id: x.id }) }} />
         {!pret && <b aria-hidden className="eveil" />}
         {pret && onboarded && <main className="pointer-events-none absolute inset-0" inert={busy || pile > 0}>
           <Level on={!flow && tab === 'terre' && view === 'terre'} label={t.nav.terre} from={40}><Terre part={sky} /></Level><Level on={!flow && tab === 'pom' && view === 'pom'} label={t.nav.pom} from={30}><Home key={day} part={part} light={light} tickle={tickle} /></Level><Level on={!flow && tab === 'ciel' && view === 'ciel'} label={t.nav.ciel} from={-40}><Ciel part={sky} /></Level>
@@ -104,7 +104,7 @@ function Barre({ tab, setTab, busy, away, light }: { tab: Tab; setTab: (t: Tab) 
 /** Un étage : son contenu arrive quand la caméra y est. */
 function Level({ on: a, label, from, children }: { on: boolean; label: string; from: number; children: React.ReactNode }) { const [was, setWas] = useState(a); useEffect(() => { if (a) setWas(true) }, [a]); return <section aria-label={label} inert={!a} className="niveau absolute inset-0" style={{ '--vu': a ? 1 : 0, transform: a ? 'none' : `translateY(${from}px)`, transition: a ? '--vu .5s .38s ease, transform .75s .3s var(--out)' : '--vu .2s ease, transform .3s ease, visibility 0s .3s', visibility: a ? 'visible' : 'hidden' } as React.CSSProperties}>{(a || was) && children}</section> }
 /** « Parler à quelqu'un », depuis les réglages. */
-function Aide() { const t = useT(), nav = useNav(); return <Sos title={t.set.help} onBack={nav.close} /> }
+function Aide() { const t = useT(), nav = useNav(); return <Sos title={t.set.help} p={t.set.helpP} onBack={nav.close} /> }
 function Sheets({ o }: { o: Over }) {
-  switch (o.k) { case 'wish': return <WishSheet id={o.id} />; case 'arrived': return <ArrivedSheet id={o.id} />; case 'proof': return <ProofSheet q={o.q} />; case 'read': return <ReadSheet id={o.id} />; case 'book': return <BookSheet />; case 'fear': return <FearSheet text={o.text} />; case 'cloud': return <CloudSheet id={o.id} />; case 'ask': return <AskSheet ask={o.ask} />; case 'pick': return <PickSheet what={o.what} />; case 'you': return <YouSheet />; case 'pom': return <PomSheet />; case 'settings': return <Settings />; case 'pebble': return <PebbleSheet />; case 'wipe': return <WipeSheet />; case 'plus': return <Paywall />; case 'share': return <ShareSheet what={o.what} id={o.id} />; case 'record': return <RecordSheet />; case 'topic': return <TopicSheet id={o.id} />; case 'when': return <WhenSheet />; case 'soir': return <SoirSheet />; case 'legal': return <LegalSheet what={o.what} />; case 'help': return <Aide /> }
+  switch (o.k) { case 'wish': return <WishSheet id={o.id} />; case 'arrived': return <ArrivedSheet id={o.id} />; case 'proof': return <ProofSheet q={o.q} />; case 'read': return <ReadSheet id={o.id} />; case 'book': return <BookSheet />; case 'fear': return <FearSheet text={o.text} />; case 'cloud': return <CloudSheet id={o.id} />; case 'ask': return <AskSheet ask={o.ask} />; case 'pick': return <PickSheet what={o.what} />; case 'you': return <YouSheet />; case 'pom': return <PomSheet />; case 'settings': return <Settings />; case 'pebble': return <PebbleSheet />; case 'wipe': return <WipeSheet />; case 'plus': return <Paywall />; case 'share': return <ShareSheet what={o.what} id={o.id} />; case 'record': return <RecordSheet />; case 'topic': return <TopicSheet id={o.id} />; case 'when': return <WhenSheet />; case 'clin': return <ClinSheet />; case 'soir': return <SoirSheet />; case 'legal': return <LegalSheet what={o.what} />; case 'help': return <Aide /> }
 }

@@ -41,21 +41,25 @@ Le texte est composé sur l'appareil à partir d'une banque de phrases et de ce 
 
 ## Ce que Pom ne fait pas
 
-Ces règles viennent de la première séance d'essai (trente personnes jouées, cinq réunions). Elles sont vérifiées dans `tests/voeux.test.mjs`.
+Ces règles viennent de deux séances d'essai (trente personnes jouées par des IA, cinq réunions, puis une deuxième partie). Elles sont vérifiées dans `tests/voeux.test.mjs`.
 
 - **Les mots de la personne ne sont jamais retouchés.** Une version « comme si c'était fait » peut être proposée, seulement si elle est sûre (`present`) ; au moindre doute, rien.
-- **Le sujet se dit et se corrige** : « J'ai compris : écrire. Corriger ». Quand Pom ne sait pas, il demande. Les pas, les scènes et les épisodes suivent ce sujet.
-- **Un vœu fragile** (santé, enfant attendu, absence) n'est jamais nommé. Pas de clin d'œil, pas de « c'est arrivé », pas de « dans un an », pas de caillou. Après une perte, le vœu n'est pas relu comme un vœu.
+- **Le sujet se dit avec ses mots, et se corrige** : « J'ai compris : partir seul à Lisbonne. » (`sesMots`), le nom du sujet en petit, « Corriger ». Quand Pom ne sait pas, il demande. Les pas, les scènes (`topics.ts`, `scenes.ts`) et les épisodes suivent ce sujet.
+- **Un vœu fragile** (santé, enfant attendu, absence) n'est jamais nommé. Pas de clin d'œil, pas de « c'est arrivé », pas de « dans un an », pas de caillou. Après une perte, le vœu n'est pas relu comme un vœu : il devient « Pour maman. ». « Reparler à maman » : une distance ou une absence ? On demande (`loin`).
 - **Des mots lourds** ouvrent une question et un numéro, jamais un nuage à rouvrir. « Je suis nulle » n'est pas une preuve : on propose le fait, et rien n'est relu. La détection se fait sur l'appareil ; elle ratera des phrases, donc « Parler à quelqu'un » reste dans les réglages.
-- **Son propre pas reste** jusqu'à ce qu'elle le change. Le « quand » se demande une fois.
-- **Le clin d'œil est un rappel**, et on peut s'en passer. 11:11 n'est jamais proposé d'office.
-- **Rien n'avance ni ne s'achète par surprise** : Pom+ et ses prix sont dits avant le toucher, « C'est fait » et « C'est arrivé » se défont, un compteur ne s'allume que si on le demande, et jamais pour un poids.
+- **Un soir de peine n'est pas maquillé** : quand la preuve dit une peine (`peine`), l'épisode l'accueille sans en faire une réussite, et elle ne revient jamais comme un encouragement (`encourage`).
+- **On ne joue pas avec quelqu'un qui va mal** : pas de pari pour un vœu fragile, ni quand on se dit à plat. Le pari se coupe là où il gêne.
+- **Son propre pas reste** jusqu'à ce qu'elle le change. Le « quand » se demande une fois, et rien n'est coché à sa place.
+- **Le clin d'œil est un rappel**, dit une fois, et on peut s'en passer. Le premier n'oblige pas à voir. 11:11 n'est jamais proposé d'office.
+- **Le rythme se règle** : silences vifs, posés ou lents (Réglages) ; une respiration, elle, n'est jamais pressée.
+- **Rien n'avance ni ne s'achète par surprise** : Pom+ et ses prix sont dits avant le toucher, en grand un seul soir, « C'est fait » et « C'est arrivé » se défont, un compteur ne s'allume que si on le demande, et jamais pour un poids.
 
 ## L'interface
 
 Le ciel est la page. Quelques règles, à garder quand on ajoute un écran :
 
 - **Une phrase dans le ciel, une action en bas.** Pas de panneau dans les parcours, jamais plus d'un bouton plein par écran.
+- **L'accueil ne porte que le pas** : le pas, son moment, « C'est fait ». Le clin d'œil flotte près de Pom ; le reste attend son heure. Vingt-deux personnes sur trente ont trouvé trop chargée la carte qui disait tout.
 - **Pom parle en droit, la personne en italique** (classe `mots`). Une seule police à empattements, sans gras ; le reste est dans la police d'Apple.
 - **Pom n'est jamais coupé** : `useFit(bas, haut)` lui donne la place qui reste entre la phrase et l'action, et l'efface quand il n'y en a plus.
 - **Le doré veut dire « allumé »** : une graine gagnée, un choix fait, l'avancée d'une écoute.

@@ -35,6 +35,8 @@ export type State = {
   draft?: { text: string; theme: Theme; topic?: Topic | null }
   /** Le décor : il suit le soleil, ou reste dans la nuit. */
   decor?: 'sun' | 'night'
+  /** Le rythme des silences dans les écoutes ; rien : posé. */
+  pace?: 'vif' | 'lent'
   /** Des signes à entendre, à sentir ou à toucher seulement. */
   hear?: boolean
 }

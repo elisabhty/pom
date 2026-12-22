@@ -8,5 +8,6 @@ export function usePart(): Part {
   useEffect(() => { const f = () => hit((x) => x + 1); const i = setInterval(f, 60000); document.addEventListener('visibilitychange', f); return () => { clearInterval(i); document.removeEventListener('visibilitychange', f) } }, [shift])
   return partOfDay(myHour())
 }
-/** Le décor à l'écran. */
-export const useSky = (part: Part): Part => (useStore((s) => s.decor) === 'night' ? 'night' : part)
+export const sombre = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
+/** Le décor à l'écran. Un téléphone réglé en sombre n'a jamais d'écran clair sans l'avoir demandé. */
+export const useSky = (part: Part): Part => { const d = useStore((s) => s.decor); return d === 'night' || (!d && sombre()) ? 'night' : part }

@@ -8,6 +8,7 @@ import { speak, usable } from './voice'
 import { loadVoice } from '../lib/db'
 import { awake } from '../lib/native'
 import { session } from '../lib/session'
+import { get } from '../lib/store'
 const base = import.meta.env.BASE_URL
 const man: Partial<Record<Lang, Promise<Record<string, number>>>> = {}
 export const manifest = (l: Lang) => (man[l] ??= fetch(`${base}audio/v/${l}.json`).then((r) => (r.ok ? (r.json() as Promise<Record<string, number>>) : {})).catch(() => ({})) as Promise<Record<string, number>>)
@@ -28,7 +29,8 @@ export class Show {
   sub = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f) } }
   snap = () => this.rev
   private hit() { this.rev++; this.subs.forEach((f) => f()) }
-  private rest = (l: Line) => l.pause * (this.o.slow ?? 1)
+  /** Les silences suivent le rythme choisi ; une respiration n'est jamais pressée. */
+  private rest = (l: Line) => { const p = get().pace, k = p === 'lent' ? 1.5 : p === 'vif' ? 0.6 : 1; return l.pause * (this.o.slow ?? 1) * (l.kind === 'in' || l.kind === 'out' ? Math.max(1, k) : k) }
   /** Prépare tout de suite ce qui peut l'être : les enregistrements d'un coup, les phrases à fabriquer dans l'ordre. */
   prepare() { this.lines.forEach((_, k) => void this.get(k)) }
   private get(k: number): Promise<Clip | null> {

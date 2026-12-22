@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { mainWish, patchDay, dayOf, useStore, today } from '../lib/store'
 import { BANK, breathing, facts, fixed, type Line } from '../story/compose'
-import { arms, pickStep } from '../brain/brain'
+import { arms, encourage, pickStep } from '../brain/brain'
 import type { Reason } from '../story/types'
 import { context, voiced } from '../lib/story'
 import { Show, unlock } from '../voice/show'
@@ -14,7 +14,7 @@ import { Listen } from './Listen'
 type Tool = 'facts' | 'breathe' | 'call' | 'cloud' | 'tiny'
 const PREF: Record<Reason, Tool[]> = { believe: ['facts', 'call', 'tiny'], compare: ['facts', 'breathe', 'call'], missed: ['tiny', 'facts', 'breathe'], flat: ['breathe', 'tiny', 'facts'], fear: ['cloud', 'breathe', 'facts'] }
 export function Doubt({ light }: { light: boolean }) {
-  const t = useT(), nav = useNav(); const h = useFocusTitle<HTMLHeadingElement>(); const st = useStore((s) => s); const [r, setR] = useState<Reason | null>(null); const [run, setRun] = useState<'facts' | 'breathe' | null>(null); const show = useRef<Show | null>(null), say = useRef<Show | null>(null); const real = st.proofs.filter((p) => p.kind !== 'start'); const low = useRef<HTMLDivElement>(null), head = useRef<HTMLElement>(null); useFit(low, head, `${r}${run}`)
+  const t = useT(), nav = useNav(); const h = useFocusTitle<HTMLHeadingElement>(); const st = useStore((s) => s); const [r, setR] = useState<Reason | null>(null); const [run, setRun] = useState<'facts' | 'breathe' | null>(null); const show = useRef<Show | null>(null), say = useRef<Show | null>(null); const real = st.proofs.filter((p) => p.kind !== 'start' && encourage(p, st.lang)); const low = useRef<HTMLDivElement>(null), head = useRef<HTMLElement>(null); useFit(low, head, `${r}${run}`)
   useEffect(() => { stage({ view: 'bet', mood: 'calm', dim: 0, follow: true }); return () => { show.current?.stop(); say.current?.stop(); hush(); stage({ dim: 0, breath: null }) } }, [])
   const b = BANK[st.lang].doubt
   const choose = (x: Reason) => { unlock(); setR(x); const s = new Show([fixed(b.open, 0.5), fixed(b.say[x])], { lang: st.lang, music: false }); say.current?.stop(); say.current = s; s.play() }
