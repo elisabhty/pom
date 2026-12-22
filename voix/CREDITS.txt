@@ -1,0 +1,4 @@
+Voix de Pom : modèle Pocket TTS de Kyutai (CC BY 4.0), voix Estelle (français) et Jane, corpus VCTK (anglais, CC BY 4.0).
+Conversion ONNX pour le navigateur : justdataplz/pocket-tts-web, révision 6b4b63629eade4a8fe97304421305ebe1d3e0deb.
+https://huggingface.co/kyutai/pocket-tts
+https://huggingface.co/justdataplz/pocket-tts-web

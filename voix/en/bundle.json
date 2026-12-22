@@ -1,0 +1,53 @@
+{
+ "format": 1,
+ "language": "english",
+ "sample_rate": 24000,
+ "samples_per_frame": 1920,
+ "latent_dim": 32,
+ "conditioning_dim": 1024,
+ "layers": 6,
+ "heads": 16,
+ "head_dim": 64,
+ "capacity": 400,
+ "temperature": 0.3,
+ "eos_threshold": -4.0,
+ "frames_after_eos": null,
+ "max_tokens": 50,
+ "text": {
+  "remove_semicolons": false,
+  "append_terminal_punctuation": true,
+  "capitalize_first_letter": true,
+  "pad_with_spaces_for_short_inputs": false,
+  "replace_characters": {}
+ },
+ "files": [
+  {
+   "name": "text_conditioner.onnx",
+   "bytes": 4097581,
+   "sha256": "b924847babead837bdc9f04831341b38fba6ba028ffc3d465176260ec488f3c6"
+  },
+  {
+   "name": "flow_lm_main.onnx",
+   "bytes": 76528630,
+   "sha256": "cbad0af944d0207ab0ef3dfbc34f4f1545bae85947fd8b5fa1af8bdc8b5b2d62"
+  },
+  {
+   "name": "flow_lm_flow.onnx",
+   "bytes": 10059573,
+   "sha256": "6e0b318c55c16ec5e7425f63a67ea439c3891e2d94df04c25e4dd5f07d545e75"
+  },
+  {
+   "name": "mimi_decoder.onnx",
+   "bytes": 22727703,
+   "sha256": "402c9f647cdf33ce995a0e7cc8e98d7a971a01835b539418701dca9dc8465e16"
+  },
+  {
+   "name": "mimi_init.bin",
+   "bytes": 2157988
+  },
+  {
+   "name": "tokenizer.json",
+   "bytes": 90349
+  }
+ ]
+}
