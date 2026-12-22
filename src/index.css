@@ -11,12 +11,12 @@
 @property --vu { syntax: '<number>'; inherits: true; initial-value: 1 }
 :root {
   color-scheme: light; --ink: #261a3b; --ink2: #594d70; --ink3: #776c8d; --ground: #f3effa; --card: rgba(255, 255, 255, .74); --line: rgba(38, 26, 59, .09); --fill: rgba(62, 44, 110, .07); --leaf: #3f7a45; --leafsoft: #dff0dc; --blush: #c24a35;
-  --wash: linear-gradient(180deg, #e6ecff 0%, #f2ecfc 34%, #fdf1e8 100%); --washend: #fdf1e8; --rim: rgba(255, 255, 255, .7);
+  --wash: linear-gradient(180deg, #e6ecff 0%, #f2ecfc 34%, #fdf1e8 100%); --washhaut: #e6ecff; --washend: #fdf1e8; --rim: rgba(255, 255, 255, .7);
   --glass: linear-gradient(180deg, rgba(255, 255, 255, .44), rgba(255, 255, 255, .24)); --edge: rgba(255, 255, 255, .95), rgba(255, 255, 255, .22) 32%, rgba(255, 255, 255, .1) 62%, rgba(255, 255, 255, .7); --lift: 0 12px 30px -14px rgba(44, 28, 96, .42);
   --shadow: 0 1px 1px rgba(60, 40, 110, .03), 0 14px 30px -20px rgba(60, 40, 110, .3); --spring: cubic-bezier(.3, 1.35, .45, 1); --out: cubic-bezier(.2, .8, .2, 1);
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --kb: 0px;
 }
-:root[data-dark='1'] { color-scheme: dark; --ink: #f7f2ff; --ink2: #c3bad9; --ink3: #a79dc2; --ground: #17163a; --card: rgba(255, 255, 255, .075); --line: rgba(230, 225, 255, .12); --fill: rgba(214, 206, 255, .11); --leaf: #9ed69b; --leafsoft: #27443a; --blush: #ff9d80; --wash: linear-gradient(180deg, #14153a 0%, #1b1945 45%, #2b1d47 100%); --washend: #2b1d47; --rim: rgba(255, 255, 255, .16); --shadow: none }
+:root[data-dark='1'] { color-scheme: dark; --ink: #f7f2ff; --ink2: #c3bad9; --ink3: #a79dc2; --ground: #17163a; --card: rgba(255, 255, 255, .075); --line: rgba(230, 225, 255, .12); --fill: rgba(214, 206, 255, .11); --leaf: #9ed69b; --leafsoft: #27443a; --blush: #ff9d80; --wash: linear-gradient(180deg, #14153a 0%, #1b1945 45%, #2b1d47 100%); --washhaut: #14153a; --washend: #2b1d47; --rim: rgba(255, 255, 255, .16); --shadow: none }
 /* Le décor est de nuit : le verre et l'encre s'inversent, quel que soit le réglage du téléphone */
 .nuit { --fill: rgba(255, 255, 255, .13); --line: rgba(255, 255, 255, .16); --bulle: rgba(38, 20, 88, .62); --glass: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .1)); --edge: rgba(255, 255, 255, .6), rgba(255, 255, 255, .1) 34%, rgba(255, 255, 255, .05) 62%, rgba(255, 255, 255, .34); --lift: 0 14px 32px -14px rgba(4, 2, 24, .7); color: #fff6ea }
 .jour { --fill: rgba(62, 44, 110, .07); --line: rgba(38, 26, 59, .09); --bulle: rgba(255, 255, 255, .5); --ink: #261a3b; --ink2: #51456a; --ink3: #6f6485; color: #261a3b }
@@ -35,6 +35,9 @@ textarea { resize: none }
 .app { position: fixed; inset: 0; overflow: hidden; isolation: isolate; container-type: size }
 /* Sur un grand écran, l'appli tient dans un iPhone */
 @media (min-width: 560px) and (min-height: 600px) { body { display: grid; place-items: center; background: #cdd8f6 } :root[data-dark='1'] body { background: #0d0e24 } #root { display: grid; place-items: center; width: 100% } .app { position: relative; inset: auto; width: 402px; height: min(874px, calc(100vh - 32px)); border-radius: 54px; box-shadow: 0 40px 90px -30px rgba(30, 30, 90, .5), 0 0 0 10px #14132b } .bord { display: none } }
+/* Sur un petit écran, les moments tiennent sur une ligne qui glisse, et les deux visages se font discrets */
+.puces { display: flex; flex-wrap: wrap; gap: 6px } .visage { max-width: 146px }
+@container (max-height: 640px) { .puces { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding: 4px 12px } .puces::-webkit-scrollbar { display: none } .puces > * { flex-shrink: 0 } .visage { max-width: 104px } .lanterne { display: none } }
 /* Un téléphone couché : Pom demande qu'on le redresse */
 .debout { display: none }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (pointer: coarse) { .debout { position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 0 2rem; background: linear-gradient(180deg, #3f63cf, #8fb1ff) } }
@@ -54,6 +57,8 @@ textarea { resize: none }
 .nacre { background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 250, 244, .62)); color: #261a3b; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3) }
 .nuit .glass { -webkit-backdrop-filter: blur(16px) saturate(1.4) brightness(1.05); backdrop-filter: blur(16px) saturate(1.4) brightness(1.05) }
 .nuit .nacre { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12)); color: #fff6ea }
+/* Un menu qu'on lit : presque plein, rien ne passe derrière les mots */
+.dense { background: linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(255, 250, 244, .94)) } .nuit .dense { background: linear-gradient(180deg, rgba(60, 53, 116, .97), rgba(40, 35, 88, .97)) }
 .card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow), inset 0 0 0 .5px rgba(255, 255, 255, .5) }
 .btn { position: relative; display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 3.5rem; padding: .75rem 1.5rem; border-radius: 999px; font-weight: 590; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.012em }
 .btn-soft { background: var(--fill); color: var(--ink) }
@@ -67,6 +72,7 @@ textarea { resize: none }
 .btn-sun:disabled { background: rgba(255, 255, 255, .5); color: rgba(38, 26, 59, .45); box-shadow: none; cursor: default }
 .nuit .btn-sun:disabled, :root[data-dark='1'] .dedans .btn-sun:disabled { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .5); box-shadow: none }
 .nuit .btn-plain { color: rgba(255, 246, 234, .82) }
+.nuit .btn-soft { background: rgba(255, 255, 255, .15); color: #fff6ea }
 /* Titres : une voix, pas des étiquettes */
 .h1, .h2, .dire { font-family: var(--font-story); font-weight: 380; font-variation-settings: 'opsz' 72; text-wrap: balance }
 .h1 { font-size: clamp(2.05rem, 9.9cqw, 2.9rem); line-height: 1.03; letter-spacing: -.03em }
@@ -91,6 +97,7 @@ textarea { resize: none }
 @keyframes fade { from { opacity: 0 } }
 @keyframes sheet { from { transform: translateY(105%) } }
 @keyframes mot { from { opacity: 0; transform: translateY(.42em) } }
+@keyframes vide { from { transform: scaleX(1) } to { transform: scaleX(0) } }
 @keyframes ring { from { transform: scale(.72); opacity: .7 } to { transform: scale(1.35); opacity: 0 } }
 @keyframes lineIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px) } }
 @keyframes zoomIn { from { transform: scale(1.02) } to { transform: scale(1.22) } }

@@ -59,13 +59,24 @@ function moi(w: string): string | null {
   if (/er$/.test(w)) return w.slice(0, -1); if (/ir$/.test(w) && !/oir$/.test(w)) return w.slice(0, -1) + 's'; if (/dre$/.test(w)) return w.slice(0, -2) + 's'; return null
 }
 const DET = /^(?:(?:un|une|des|du|le|la|les|mon|ma|mes|notre|nos|plus|assez|deux|trois|quatre|\d+)(?=\s)|l[’'])/i
-/** « Je veux un appartement » ou « avoir un appartement » devient « J’ai un appartement. » : une proposition, jamais imposée. */
+const VERBE: Record<Lang, RegExp> = {
+  fr: /(?<!\p{L})(?:(?:es|est|sont|était|étaient|sera|seront|soit|a|ont|aura|auront|avait|va|vont|vit|vivent|fait|font|marche(?:nt)?|devien(?:t|nent)|revien(?:t|nent)|arrive(?:nt)?|tien(?:t|nent)|rempli(?:t|ssent)|ne|se|me|te)(?!\p{L})|[nsmt][’'](?=\p{L}))/iu,
+  en: /\b(?:is|are|was|were|be|has|have|had|will|can|feels?|works?|comes?|goes|gets?|keeps?|sells?|makes?|runs?|lives?|grows?|fills?)\b/i,
+}
+const PROCHE: Record<Lang, RegExp> = { fr: /^(?:ma|mon|mes|notre|nos|la|le|les|une?|des) (?:mère|père|maman|papa|parents?|enfants?|fille|fils|sœurs?|frères?|mari|femme|famille|amie?s?|chiens?|chats?|couple|grand-(?:mère|père)|bébé)(?!\p{L})/iu, en: /^(?:my|our|a|the) (?:mom|mother|dad|father|parents?|kids?|child(?:ren)?|son|daughter|sisters?|brothers?|husband|wife|family|friends?|dog|cat|baby|grand\w+)\b/i }
+const INF = /(?:er|ir|oir|dre|ttre|ivre|ire|aire)$/i
+/** Plusieurs phrases, ou plusieurs verbes à accorder : trop riche pour qu'on y touche. */
+const riche = (r: string, l: Lang) => { if (r.length > 90 || /[.;!?:]\s/.test(r)) return true; const m = l === 'fr' ? r.match(/\s(?:et|ou|puis)\s+(.*)$/i) : null; return !!m && m[1].split(/\s+/).slice(0, 3).some((w) => INF.test(w) && !NOVERB.test(w)) }
+/** Ce qu'elle a écrit est déjà une phrase : on la garde telle quelle. */
+const conjugue = (r: string, l: Lang) => VERBE[l].test(r.split(l === 'fr' ? /(?<!\p{L})(?:qui|que|où|dont|quand)(?!\p{L})/iu : /\b(?:who|that|which|where|when)\b/i)[0])
+/** « Je veux un appartement » ou « avoir un appartement » devient « J’ai un appartement. » : une proposition, jamais imposée, et rien du tout au moindre doute. */
 export function present(s: string, l: Lang): string | null {
   const c = clean(s)
   if (l === 'fr') {
     const m = c.match(/^(?:je (?:veux|voudrais|souhaite|souhaiterais|rêve|rêverais)|j[’']aimerais|j[’']ai envie)(?:\s+(?:bien|vraiment|tellement|trop|enfin))?\s+(?:de\s+|d[’'])?(.+)$/i); const r = low(m ? m[1] : c.replace(/^(enfin|pouvoir)\s+/i, ''))
     if (/^(l[’']|le grand |le vrai |un grand |trouver )?amour\b/i.test(r)) return sentence('J’ai trouvé ' + (/^amour/i.test(r) ? 'l’amour' + r.slice(5) : r.replace(/^trouver\s+/i, '')))
-    if (DET.test(r)) return sentence(`J’ai ${r}`)
+    if (riche(r, l)) return null
+    if (DET.test(r)) return conjugue(r, l) || PROCHE.fr.test(r) || /^plus\s+(?:jamais\s+)?\p{L}+(?:er|ir|oir)(?!\p{L})/iu.test(r) ? null : sentence(`J’ai ${r}`)
     const no = r.match(/^ne\s+(plus|pas)\s+(me\s+|m[’'])?([\p{L}]+(?:er|ir|re|oir))(?=\s|$)\s*(.*)$/iu); if (no) { const v = moi(no[3].toLowerCase()); return v ? sentence(`Je ${no[2] ? 'ne ' + (V.test(v) ? 'm’' : 'me ') : V.test(v) ? 'n’' : 'ne '}${v} ${no[1]} ${no[4]}`) : null }
     const se = r.match(/^(?:me\s+|m[’'])([\p{L}]+(?:er|ir|re|oir))(?=\s|$)\s*(.*)$/iu); if (se) { const v = moi(se[1].toLowerCase()); return v ? sentence(`Je ${V.test(v) ? 'm’' : 'me '}${v} ${se[2]}`) : null }
     const v = r.match(/^([\p{L}]+(?:er|ir|re|oir))(?=\s|$)\s*(.*)$/iu); if (v && !NOVERB.test(v[1])) {
@@ -75,7 +86,8 @@ export function present(s: string, l: Lang): string | null {
   }
   const m = c.match(/^i(?:(?:\s+(?:really|just))?\s+(?:want|wish|hope|would like|would love)|[’']d (?:like|love))\s+(.+)$/i); const r = low(m ? m[1] : c)
   if (/^(true )?love$/i.test(r)) return sentence('I found ' + r)
-  if (/^(a|an|the|my|our|more|enough|some|two|three|\d+)\b/i.test(r)) return sentence(`I have ${r}`)
+  if (/^(a|an|the|my|our|more|enough|some|two|three|\d+)\b/i.test(r)) return riche(r, l) || conjugue(r, l) || PROCHE.en.test(r) ? null : sentence(`I have ${r}`)
+  if (riche(r, l)) return null
   const to = r.match(/^(?:to\s+)?(finally\s+)?([a-z]+)\s*(.*)$/i); if (to) { const v = to[2].toLowerCase(), x = EN_DO[v]; if (x) return sentence(`${x} ${to[3]}`); if (m && /^to\s/i.test(r)) return sentence(`I ${v} ${to[3]}`) }
   return null
 }
@@ -85,7 +97,31 @@ const AM: [Amb, RegExp][] = [['pluie', /\b(pluie|pleut|orage|rain|storm)/i], ['m
 /** L'ambiance vient du décor que la personne décrit. */
 export const ambOf = (...s: (string | undefined)[]): Amb | null => { const t = s.filter(Boolean).join(' '); return AM.find(([, r]) => r.test(t))?.[0] ?? null }
 /** Des mots qui demandent mieux qu'une appli. On les cherche sur l'appareil, rien n'est envoyé. */
-export const distress = (s: string) => /\b(suicid|me tuer|en finir|mourir|plus envie de vivre|me faire du mal|kill myself|end (it all|my life)|want to die|hurt myself|self[- ]harm)/i.test(s)
+export const distress = (s: string) => /\b(suicid|me tuer|en finir(?! avec (?:mes|les|la|le|mon|ce|cette) (?:dettes?|travaux|paperasse|procédure|dossier|études|clope|cigarette))|envie de mourir|veux mourir|voudrais mourir|voudrais être morte?|veux être morte?|plus envie de vivre(?! (?:ici|chez|avec|à|dans|en) )|veux plus vivre(?=\s*(?:[.!?,…]|$))|me faire du mal|kill myself|end (it all|my life)|want to die|wish i (?:was|were) dead|don[’']t want to live(?=\s*(?:[.!?,…]|anymore|any more|$))|hurt myself|self[- ]harm)/i.test(s)
+const LOURD: Record<Lang, RegExp> = {
+  fr: /(?:j[’']?(?:e n[’'])?en peux plus(?! (?:de |d[’'])(?:ce|cette|ces|mon|ma|mes|les|la|l[’']|son|sa|leur))|(?:je suis|suis|me sens) (?:\p{L}+ )?à bout(?! de (?:bras|souffle))|(?:plus|pas) la force|[àa] quoi bon|plus envie de rien|rien n[’']a (?:plus )?(?:de|aucun) sens|plus (?:aucun|de) sens|(?:envie de|voudrais|veux|aimerais|vais|juste) disparaître|(?:ne (?:plus|pas|jamais) me|plus jamais me) réveiller|tout est noir|un poids (?:pour|mort)|(?:mieux|tranquilles?|heureux|heureuses?) sans moi|plus d[’']espoir|aucun espoir|sans espoir|désespérée?|personne ne m[’']aime|je craque|je m[’']effondre|au bout du rouleau|je sombre|envie de tout lâcher|vide à l[’']intérieur|je me sens vide)/iu,
+  en: /(?:can[’']?t (?:take (?:it|this)|do this|go on|cope) ?(?:anymore|any more)?|no (?:strength|energy|fight) left|what[’']?s the point|nothing matters|want to disappear|(?:not|never) wake up|everything is dark|(?:a|such a) burden|better off without me|no hope|feel(?:ing)? hopeless|nobody (?:loves|cares about) me|no one (?:loves|cares about) me|falling apart|end of my rope|empty inside|i give up on (?:everything|life)|breaking down)/i,
+}
+/** Des mots lourds : ni une preuve ni une peur à ranger. On pose une question, et on montre à qui parler. */
+export const heavy = (s: string, l: Lang) => !distress(s) && LOURD[l].test(s)
+const DUR: Record<Lang, RegExp> = {
+  fr: /(?:(?:et|car|parce que|donc|mais|,)\s+)?(?:(?:je|j[’'])\s*(?:me\s+)?(?:suis|sens|trouve|chuis)|chuis)\s+(?:(?:vraiment|tellement|trop|si|juste|toujours|complètement|qu[’']une?|une?|la|le|vraie?|gros(?:se)?)\s+){0,3}(?:nul(?:le)?|bonne? à rien|idiote?|con(?:ne|ne)?|stupide|débile|moche|laide?|ratée?|minable|incapable|inutile|pathétique|ridicule|merde|échec|lâche|bête|pourrie?|mauvaise mère|mauvais père|dégueulasse|dégoûtante?)(?!\p{L})[^.;!?]*|(?:(?:et|car|parce que|donc|mais|,)\s+)?je (?:ne )?(?:vaux|sers à) rien[^.;!?]*|(?:(?:et|car|parce que|donc|mais|,)\s+)?je me (?:déteste|dégoûte|hais)[^.;!?]*/iu,
+  en: /(?:(?:and|because|so|but|,)\s+)?i(?:[’']m| am| feel| look)\s+(?:(?:so|such|just|really|always|totally|completely|a|an)\s+){0,3}(?:useless|worthless|stupid|idiot|dumb|ugly|failure|pathetic|ridiculous|disgusting|incapable|loser|terrible (?:mom|mother|dad|father|person)|bad (?:mom|mother|dad|father|person)|not good enough|good for nothing)\b[^.;!?]*|(?:(?:and|because|so|but|,)\s+)?i (?:hate|loathe) myself[^.;!?]*|(?:(?:and|because|so|but|,)\s+)?i suck\b[^.;!?]*/i,
+}
+/** « Je suis nulle » n'est pas un fait. On rend ce qui s'est passé sans le jugement ; « fact » est vide s'il ne reste rien. */
+export function harsh(s: string, l: Lang): { fact: string } | null { const x = clean(s); if (!DUR[l].test(x)) return null; const f = clean(x.replace(DUR[l], ' ').replace(/^\s*(?:et|car|parce que|donc|mais|and|because|so|but|,)\s+/i, '').replace(/\s+([,.])/g, '$1').replace(/[,\s]+(?:et|car|parce que|donc|mais|and|because|so|but)?\s*$/i, '')); return { fact: f.length > 7 ? sentence(f) : '' } }
+const POIDS = /(?:\bkilos?\b|\bkg\b|\bpoids\b|maigrir|mincir|\btaille \d|calorie|\bpounds\b|\blbs?\b|\bweight\b|\bsize \d)/i
+const UNITES: [RegExp, string][] = [[/^(?:€|euros?\b)/i, '€'], [/^(?:\$|dollars?\b)/i, '$'], [/^(?:km\b|kilomètres?\b|kilometers?\b)/i, 'km'], [/^(?:miles?\b)/i, 'miles'], [/^(abonné(?:e?s)?|followers?|subscribers?|clients?|clientes?|lecteurs?|lectrices?|readers?|pages?|mots|words|ventes?|sales|commandes?|orders?|exemplaires?|copies|livres|books|élèves?|students?|vidéos?|videos?|concerts?|séances?|sessions?|inscrits?|inscrites?|consultations?|vues|views)(?![\p{L}])/iu, '']]
+/** Un vœu chiffré peut se compter, si la personne le demande. Jamais le poids. */
+export function goalOf(s: string): { n: number; unit: string } | null {
+  if (POIDS.test(s)) return null
+  const pre = s.match(/([$€])\s?(\d[\d,.\s\u202f\u00a0]*)(k\b)?/i); const num = (x: string, k?: string) => { const y = x.trim().replace(/[\s\u202f\u00a0]/g, ''); const v = Number(/[.,]\d{3}(?!\d)/.test(y) ? y.replace(/[.,]/g, '') : y.replace(',', '.')); return v * (k ? 1000 : 1) }
+  if (pre) { const n = num(pre[2], pre[3]); return n >= 2 ? { n, unit: pre[1] } : null }
+  for (const m of s.matchAll(/(\d[\d\s\u202f\u00a0.,]*)(k\b|mille\b|thousand\b)?\s*(?=(\S.*)?$)/giu)) { const n = num(m[1], m[2]); const r = (m[3] ?? '').replace(/^(?:de |d[’']|d[’']autres |vrais? |vraies? |more |paid |new |nouveaux? |nouvelles? )/i, ''); if (!(n >= 2)) continue; for (const [x, u] of UNITES) { const q = r.match(x); if (q) return { n, unit: u || q[1].toLowerCase() } } }
+  return null
+}
+/** « 10 000 € », « $10,000 », « 1 000 abonnés ». */
+export const amount = (n: number, unit: string, l: Lang) => { const f = new Intl.NumberFormat(l === 'fr' ? 'fr-FR' : 'en-US').format(n); return unit === '$' && l === 'en' ? '$' + f : unit === '€' && l === 'en' ? '€' + f : `${f} ${unit}` }
 
 /** Le petit pas proposé (« ton CV ») devient ce qu'on note soi-même (« mon CV »). */
 export function mine(s: string, l: Lang) {

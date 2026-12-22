@@ -43,6 +43,8 @@ export class Show {
   private async keep(p: Clip | Promise<Clip>) { const c = await p; if (this.dead) URL.revokeObjectURL(c.url); else this.urls.push(c.url); return c }
   play() { if (this.state === 'play' || this.state === 'end' || this.dead) return; unlock(); awake(true); if (this.o.music !== false) ambience(this.o.amb ?? null); if (this.i < 0) { this.state = 'wait'; void this.go(0); return } if (!this.clip) { this.state = 'wait'; this.hit(); return } this.start(); this.hit() }
   pause() { if (this.state !== 'play' && this.state !== 'wait') return; this.state = 'pause'; this.halt(); els().a.pause(); awake(false); this.hit() }
+  /** Aller droit à une ligne (« Aller à l'histoire »). */
+  jump(k: number) { if (this.dead || this.state === 'end') return; if (this.state === 'pause') this.state = 'wait'; void this.go(k) }
   private halt() { clearTimeout(this.tm); els().v.pause() }
   private async go(k: number) {
     const run = ++this.run; this.halt(); if (k >= this.lines.length) { this.state = 'end'; this.i = this.lines.length; this.gap = false; awake(false); this.hit(); return }

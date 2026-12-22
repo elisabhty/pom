@@ -8,13 +8,11 @@ import { context, voiced } from '../lib/story'
 import { Show, unlock } from '../voice/show'
 import { hush } from '../voice/voice'
 import { stage, useFit } from '../ui/stage'
-import { Btn, Capsule, Foot, Go, nb, Round, Say, tap, useFocusTitle, useNav, useT } from '../ui/kit'
-import { useBord } from '../ui/bord'
-import { Chev, Cloud, Heart, Phone, Sky, Step, Wind, X } from '../ui/Icons'
+import { Capsule, Foot, Go, nb, Round, Say, tap, useFocusTitle, useNav, useT } from '../ui/kit'
+import { Chev, Cloud, Phone, Sky, Step, Wind, X } from '../ui/Icons'
 import { Listen } from './Listen'
 type Tool = 'facts' | 'breathe' | 'call' | 'cloud' | 'tiny'
 const PREF: Record<Reason, Tool[]> = { believe: ['facts', 'call', 'tiny'], compare: ['facts', 'breathe', 'call'], missed: ['tiny', 'facts', 'breathe'], flat: ['breathe', 'tiny', 'facts'], fear: ['cloud', 'breathe', 'facts'] }
-export function Sos({ onBack }: { onBack: () => void }) { const t = useT(); const h = useFocusTitle<HTMLHeadingElement>(); useBord({ haut: 'var(--ground)', bas: 'var(--washend)' }); return <div className="dedans absolute inset-0 z-30 flex flex-col justify-center px-7 text-ink" style={{ background: 'var(--wash)' }} role="alertdialog" aria-modal="true" aria-label={t.sos.t}><Heart size={38} on className="mx-auto text-blush" /><h1 ref={h} tabIndex={-1} className="h1 mt-5 text-center">{t.sos.t}</h1><p className="mt-4 mb-8 text-center text-[1.1875rem] leading-[1.45] text-balance">{t.sos.p}</p><a href={`tel:${t.sos.tel}`} className="btn btn-sun press">{t.sos.call}</a><Btn kind="plain" className="mt-2" onClick={onBack}>{t.sos.back}</Btn></div> }
 export function Doubt({ light }: { light: boolean }) {
   const t = useT(), nav = useNav(); const h = useFocusTitle<HTMLHeadingElement>(); const st = useStore((s) => s); const [r, setR] = useState<Reason | null>(null); const [run, setRun] = useState<'facts' | 'breathe' | null>(null); const show = useRef<Show | null>(null), say = useRef<Show | null>(null); const real = st.proofs.filter((p) => p.kind !== 'start'); const low = useRef<HTMLDivElement>(null), head = useRef<HTMLElement>(null); useFit(low, head, `${r}${run}`)
   useEffect(() => { stage({ view: 'bet', mood: 'calm', dim: 0, follow: true }); return () => { show.current?.stop(); say.current?.stop(); hush(); stage({ dim: 0, breath: null }) } }, [])

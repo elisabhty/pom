@@ -1,6 +1,9 @@
 // Les graines qui volent : une couche plein écran, dessinée au-dessus de la scène.
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import { reduced } from './Pom'
+import { fit, stageNow, type Zone } from './stage'
+/** Le bas des mots écrits dans le ciel : une graine s'efface avant de passer dessus. Quand on souffle, elles partent des mots eux-mêmes. */
+const plafond = (H: number) => { const s = stageNow(), z: Zone = s.view === 'pom' || s.view === 'terre' || s.view === 'ciel' ? s.view : 'flow'; return s.view === 'blow' ? -999 : s.view === 'listen' ? H * 0.5 : /* la nuit, rien ne bouge derrière les mots */ s.view === 'night' ? 1e6 : s.fits[z][1] }
 type Seed = { x: number; y: number; vx: number; vy: number; r: number; vr: number; s: number; i: number; a: number; life: number; sway: number; star?: boolean }
 export type SeedsHandle = { burst: (box: DOMRect, n: number, power: number) => void; wish: (box: DOMRect) => void }
 const base = import.meta.env.BASE_URL
@@ -20,10 +23,10 @@ export function Seeds({ ambient = 0, cam = 0, ref }: { ambient?: number; cam?: n
       if (dead) return; raf = requestAnimationFrame(step); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (document.hidden) return
       const W = c.clientWidth, H = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d) }
       const q = C.current, y0 = q.at; q.at = q.from + (q.to - q.from) * courbe((now / 1000 - q.t) / 1.25); const dy = q.at - y0; if (dy) for (const s of L.current) s.y += dy
-      acc += dt * amb.current; if (acc > 1) { acc = 0; L.current.push({ x: W + 20, y: H * (0.1 + Math.random() * 0.4), vx: -16 - Math.random() * 16, vy: -2 - Math.random() * 6, r: Math.random() * 0.6 - 0.3, vr: (Math.random() - 0.5) * 0.3, s: 18 + Math.random() * 18, i: (Math.random() * 3) | 0, a: 0, life: 30, sway: Math.random() * 6 }) }
+      acc += dt * amb.current; if (acc > 1) { acc = 0; L.current.push({ x: W + 20, y: H * (0.36 + Math.random() * 0.3), vx: -16 - Math.random() * 16, vy: -2 - Math.random() * 6, r: Math.random() * 0.6 - 0.3, vr: (Math.random() - 0.5) * 0.3, s: 18 + Math.random() * 18, i: (Math.random() * 3) | 0, a: 0, life: 30, sway: Math.random() * 6 }) }
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H)
       L.current = L.current.filter((s) => { s.life -= dt; s.sway += dt; s.vx += (-(s.star ? -6 : 20) - s.vx) * dt * 0.7; s.vy += ((s.star ? -70 : -25) - s.vy) * dt * 0.8; s.x += (s.vx + Math.sin(s.sway * 1.6) * 14) * dt; s.y += (s.vy + Math.cos(s.sway * 1.1) * 8) * dt; s.r += s.vr * dt + Math.cos(s.sway * 1.6) * 0.004; s.a = Math.min(1, s.a + dt * 5) * Math.min(1, s.life / 1.2); return s.life > 0 && s.x > -80 && s.y > -120 && s.y < H + 160 && s.x < W + 90 })
-      for (const s of L.current) { const m = im[s.i]; if (!m.complete || !m.naturalWidth) continue; const w = s.s, h = (s.s * m.naturalHeight) / m.naturalWidth; g.save(); g.globalAlpha = s.a; g.translate(s.x, s.y); if (s.star) { const q = g.createRadialGradient(0, 0, 0, 0, 0, w * 1.1); q.addColorStop(0, 'rgba(255,226,140,.75)'); q.addColorStop(1, 'rgba(255,226,140,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, w * 1.1, 0, 7); g.fill() } g.rotate(s.r - 0.45); g.drawImage(m, -w / 2, -h / 2, w, h); g.restore() }
+      const top = plafond(H), v = stageNow(), pose = v.view === 'pom' ? v.fits.pom : v.view === 'bet' || v.view === 'after' ? v.fits.flow : null, f = pose && pose[0] ? fit(W, H, pose[0], pose[1]) : null; for (const s of L.current) { const m = im[s.i]; if (!m.complete || !m.naturalWidth) continue; const w = s.s, h = (s.s * m.naturalHeight) / m.naturalWidth; g.save(); /* ni sur les mots, ni sur le visage */ const face = f ? Math.max(0, Math.min(1, (Math.hypot((s.x - W / 2) / (f.tall * 0.2), (s.y - f.feet + f.tall * 0.46) / (f.tall * 0.15)) - 1) * 1.8)) : 1; g.globalAlpha = s.star ? s.a : s.a * face * Math.max(0, Math.min(1, (s.y - top - 8) / 54)); g.translate(s.x, s.y); if (s.star) { const q = g.createRadialGradient(0, 0, 0, 0, 0, w * 1.1); q.addColorStop(0, 'rgba(255,226,140,.75)'); q.addColorStop(1, 'rgba(255,226,140,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, w * 1.1, 0, 7); g.fill() } g.rotate(s.r - 0.45); g.drawImage(m, -w / 2, -h / 2, w, h); g.restore() }
     }
     raf = requestAnimationFrame(step); return () => { dead = true; cancelAnimationFrame(raf) }
   }, [])

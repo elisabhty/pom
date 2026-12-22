@@ -3,7 +3,8 @@ import type { Bias, Day, Fear, Proof, State, Wish } from '../brain/types'
 import type { Feel, Lang, Theme } from '../story/types'
 import { mainWish as main, puff, TIERS } from '../brain/brain'
 import { addDays, dayKey, streakOf } from './growth.js'
-import { now, stamp } from './clock'
+import { hour, now, stamp } from './clock'
+import type { Topic } from '../story/topics'
 export type { Bias, Day, Fear, Proof, State, Wish }
 const KEY = 'pom.v2'
 const guess = (): Lang => ((typeof navigator !== 'undefined' ? navigator.language : 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en')
@@ -30,8 +31,10 @@ export function set(p: Partial<State> | ((s: State) => Partial<State>)) {
 export const wipe = () => { try { localStorage.removeItem(KEY); localStorage.removeItem('pom.v1') } catch { /* rien */ } const l = s.lang; s = { ...initial(), lang: l }; subs.forEach((f) => f()); after.forEach((f) => f(s)) }
 export const useStore = <T,>(sel: (s: State) => T): T => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => sel(s), () => sel(s))
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
-/** Une journée va de 4 h à 4 h : un épisode écouté à minuit et demi compte pour la soirée. */
-export const today = () => dayKey(new Date(now().getTime() - 4 * 36e5))
+/** Une journée va de 4 h à 4 h : un épisode écouté à minuit et demi compte pour la soirée. Décalée d'autant pour qui commence sa journée plus tard. */
+export const today = () => dayKey(new Date(now().getTime() - (4 + (s.shift ?? 0)) * 36e5))
+/** L'heure de sa journée à elle : 7 h au réveil, même quand le réveil sonne à 18 h. */
+export const myHour = () => (hour() - (s.shift ?? 0) + 24) % 24
 const EMPTY: Day = {}
 export const dayOf = (st: State, k = today()): Day => st.days[k] ?? EMPTY
 export const patchDay = (p: Partial<Day>, k = today()) => set((x) => ({ days: { ...x.days, [k]: { ...(x.days[k] ?? {}), ...p } } }))
@@ -39,13 +42,13 @@ export const mainWish = main
 export const on = (st: State, b: Bias) => !st.off.includes(b)
 export const FREE_WISHES = 1, FREE_EPISODES = 2
 export const canPlant = (st: State) => st.plus || st.wishes.filter((w) => !w.arrived).length < FREE_WISHES
-export const streak = (st: State) => streakOf(Object.keys(st.days).filter((d) => st.days[d].blown || st.days[d].done || st.days[d].night), today())
+export const streak = (st: State) => streakOf(Object.keys(st.days).filter((d) => st.days[d].blown || st.days[d].done || st.days[d].night || st.days[d].eve), today())
 /** Le vœu du moment prend un jour de plus. */
 export function water() { const w = main(s), d = today(); if (w && !w.days.includes(d)) set({ wishes: s.wishes.map((x) => (x.id === w.id ? { ...x, days: [...x.days, d] } : x)) }) }
-export function plant(text: string, theme: Theme): Wish { const w: Wish = { id: uid(), text: text.trim(), theme, created: today(), days: [today()] }; set({ wishes: [w, ...s.wishes], main: w.id }); return w }
+export function plant(text: string, theme: Theme, topic?: Topic | null): Wish { const w: Wish = { id: uid(), text: text.trim(), theme, created: today(), days: [today()], ...(topic !== undefined ? { topic } : {}) }; set({ wishes: [w, ...s.wishes], main: w.id }); return w }
 export const patchWish = (id: string, p: Partial<Wish>) => set({ wishes: s.wishes.map((w) => (w.id === id ? { ...w, ...p } : w)) })
 /** Une preuve de plus : une graine s'allume dans le ciel. */
-export function prove(text: string, kind: Proof['kind']): Proof { const p: Proof = { id: uid(), day: today(), at: stamp(), text: text.trim(), kind, wish: main(s)?.id }; set({ proofs: [p, ...s.proofs] }); return p }
+export function prove(text: string, kind: Proof['kind'], hard?: boolean): Proof { const p: Proof = { id: uid(), day: today(), at: stamp(), text: text.trim(), kind, wish: main(s)?.id, ...(hard ? { hard } : {}) }; set({ proofs: [p, ...s.proofs] }); return p }
 export const dropProof = (id: string) => { const all = s.proofs; set({ proofs: all.filter((p) => p.id !== id) }); return () => set({ proofs: all }) }
 export const fullPuff = (st: State) => { const p = puff(st); return p.filled >= p.size }
 export const blowPuff = () => set({ puffs: s.puffs + 1 })

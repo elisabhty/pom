@@ -23,7 +23,7 @@ function tuft(rgb: string, night: boolean) {
   const o = g.createRadialGradient(0, 0, 0, 0, 0, 20); o.addColorStop(0, 'rgba(255,255,255,1)'); o.addColorStop(0.4, 'rgba(255,252,240,.9)'); o.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = o; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); cache.set(key, c); return c
 }
 /** Elle flotte entre le titre (« roof ») et l'action (« floor »), aussi grande que la place le permet. */
-export function Aigrette({ list, size, night, live, mark, burst, onPick, label, roof, floor }: { list: Proof[]; size: number; night: boolean; live: boolean; mark: string | null; burst: number; onPick: (p: Proof | null) => void; label: string; roof: number; floor: number }) {
+export function Aigrette({ list, size, night, live, mark, burst, onPick, roof, floor }: { list: Proof[]; size: number; night: boolean; live: boolean; mark: string | null; burst: number; onPick: (p: Proof | null) => void; roof: number; floor: number }) {
   const cv = useRef<HTMLCanvasElement>(null); const q = useRef({ list, size, night, live, mark, burst: 0, onPick, roof, floor }); if (floor) { q.current.roof = roof; q.current.floor = floor } q.current.list = list; q.current.size = size; q.current.night = night; q.current.live = live; q.current.onPick = onPick
   if (q.current.mark !== mark) q.current.mark = mark
   const S = useRef({ ry: 0.4, rx: -0.18, vy: 0.0022, vx: 0, drag: null as null | { x: number; y: number; t: number; m: number }, born: new Map<string, number>(), t0: 0, bt: 0, last: 0, R: 0, cy: 0 })
@@ -63,5 +63,5 @@ export function Aigrette({ list, size, night, live, mark, burst, onPick, label, 
     c.addEventListener('pointerdown', dn); c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', () => { s.drag = null })
     return () => { dead = true; cancelAnimationFrame(raf) }
   }, []) // eslint-disable-line
-  return <><i aria-hidden className="absolute left-[48%] -translate-x-1/2" style={{ top: 'calc(100% - 3px)', height: '90%', width: 'max(5px, 2%)', background: night ? 'linear-gradient(90deg,#7f9a78,#54705a 45%,#3d5650)' : 'linear-gradient(90deg,#a5c877,#6b9a48 45%,#4f7d38)' }} /><canvas ref={cv} role="img" aria-label={label} className="block h-full w-full" style={{ touchAction: 'pan-y' }} /></>
+  return <><i aria-hidden className="absolute left-[48%] -translate-x-1/2" style={{ top: 'calc(100% - 3px)', height: '90%', width: 'max(5px, 2%)', background: night ? 'linear-gradient(90deg,#7f9a78,#54705a 45%,#3d5650)' : 'linear-gradient(90deg,#a5c877,#6b9a48 45%,#4f7d38)' }} /><canvas ref={cv} aria-hidden className="block h-full w-full" style={{ touchAction: 'pan-y' }} /></>
 }

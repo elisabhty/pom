@@ -1,6 +1,7 @@
 // Pom+ : RevenueCat dans l'appli iPhone (clé publique dans .env : VITE_RC_IOS_KEY). Sur le web, un simple aperçu sans paiement.
-import { isNative, remindTrialEnd } from './native'
-import { set } from './store'
+import { useEffect, useState } from 'react'
+import { isNative } from './native'
+import { set, useStore } from './store'
 export type Offer = { id: 'year' | 'month'; price: string; perMonth?: string; trial: boolean; raw?: unknown }
 const KEY = import.meta.env.VITE_RC_IOS_KEY as string | undefined
 export const storeReady = isNative && !!KEY
@@ -19,9 +20,11 @@ export async function offers(lang: string): Promise<Offer[]> {
   const f = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-US', { style: 'currency', currency: lang === 'fr' ? 'EUR' : 'USD' })
   return [{ id: 'year', price: f.format(PREVIEW.year), perMonth: f.format(Math.floor((PREVIEW.year / 12) * 100) / 100), trial: true }, { id: 'month', price: f.format(PREVIEW.month), trial: false }]
 }
-export async function buy(o: Offer, notif: [string, string]): Promise<'ok' | 'cancel' | 'error'> {
+/** Les deux prix, pour les dire avant qu'on touche. */
+export function usePrix() { const lang = useStore((s) => s.lang); const [p, setP] = useState<[string, string] | null>(null); useEffect(() => { let on = true; void offers(lang).then((o) => { const m = o.find((x) => x.id === 'month')?.price, y = o.find((x) => x.id === 'year')?.price; if (on) setP(m && y ? [m, y] : null) }); return () => { on = false } }, [lang]); return p }
+export async function buy(o: Offer): Promise<'ok' | 'cancel' | 'error'> {
   if (!storeReady) { if (isNative) return 'error'; set({ plus: true }); return 'ok' }
-  try { const P = await rc(); const r = await P.purchasePackage({ aPackage: o.raw as never }); const on = apply(r.customerInfo as unknown as Info); if (on && o.trial) void remindTrialEnd(...notif); return on ? 'ok' : 'error' } catch (e) { return (e as { userCancelled?: boolean }).userCancelled || /cancel/i.test(String((e as Error)?.message)) ? 'cancel' : 'error' }
+  try { const P = await rc(); const r = await P.purchasePackage({ aPackage: o.raw as never }); return apply(r.customerInfo as unknown as Info) ? 'ok' : 'error' } catch (e) { return (e as { userCancelled?: boolean }).userCancelled || /cancel/i.test(String((e as Error)?.message)) ? 'cancel' : 'error' }
 }
 export async function restore() { if (!storeReady) return; const P = await rc(); apply((await P.restorePurchases()).customerInfo as unknown as Info) }
 export async function manage() { if (!storeReady) return; const P = await rc(); const u = (await P.getCustomerInfo()).customerInfo.managementURL; window.open(u ?? 'https://apps.apple.com/account/subscriptions', '_blank') }

@@ -1,6 +1,6 @@
 # Pom
 
-L'appli de manifestation qui apprend ce qui te fait avancer. Tu dis ton vœu, Pom parie sur ton humeur, écrit ta minute, te donne un signe à guetter et un petit pas. Le soir, une vraie chose de ta journée entre dans un épisode. Tout se passe sur le téléphone.
+L'appli de manifestation qui apprend ce qui te fait avancer. Tu dis ton vœu, Pom comprend de quoi il parle, parie sur ton humeur, écrit ta minute et te propose un petit pas, au moment que tu choisis. Le soir, une vraie chose de ta journée entre dans un épisode. Tout se passe sur le téléphone.
 
 En ligne : https://elisabhty.github.io/pom/
 
@@ -29,15 +29,27 @@ Le texte est composé sur l'appareil à partir d'une banque de phrases et de ce 
 
 | Dossier | Contenu |
 | --- | --- |
-| `src/brain` | Ce que Pom apprend : paris d'humeur, choix de l'écoute, taille du pas, signes, bilans |
-| `src/story` | La banque de phrases (français, anglais), la composition, l'accord des mots de la personne |
+| `src/brain` | Ce que Pom apprend : paris d'humeur, choix de l'écoute, taille du pas, clins d'œil, bilans |
+| `src/story` | La banque de phrases (français, anglais), la composition, les sujets reconnus (`topics.ts`), les mots de la personne (`words.ts`) |
 | `src/voice` | La voix sur l'appareil, le ralenti, le mixage, la lecture |
-| `src/flows` | Les parcours : première fois, minute, souffle, soir, doute, appel |
+| `src/flows` | Les parcours : première fois, minute, version courte, souffle, soir, doute, appel, et le filet devant les mots lourds |
 | `src/screens`, `src/sheets` | Les trois étages (vœux, aujourd'hui, preuves) et les feuilles |
 | `src/ui` | Le décor unique et sa caméra, Pom animé (WebGL), l'aigrette en 3D, les bulles, les galets, les mots faits de graines |
 | `scripts/voix` | Enregistrer la banque, la vérifier par reconnaissance vocale, poser le débit |
 | `scripts/*.py`, `art-src` | Images (agrandies puis découpées), aperçus, icône, ambiances et musique |
-| `tests` | Mots, apprentissage, histoires, souffle |
+| `tests` | Vœux et mots, apprentissage, histoires, souffle |
+
+## Ce que Pom ne fait pas
+
+Ces règles viennent de la première séance d'essai (trente personnes jouées, cinq réunions). Elles sont vérifiées dans `tests/voeux.test.mjs`.
+
+- **Les mots de la personne ne sont jamais retouchés.** Une version « comme si c'était fait » peut être proposée, seulement si elle est sûre (`present`) ; au moindre doute, rien.
+- **Le sujet se dit et se corrige** : « J'ai compris : écrire. Corriger ». Quand Pom ne sait pas, il demande. Les pas, les scènes et les épisodes suivent ce sujet.
+- **Un vœu fragile** (santé, enfant attendu, absence) n'est jamais nommé. Pas de clin d'œil, pas de « c'est arrivé », pas de « dans un an », pas de caillou. Après une perte, le vœu n'est pas relu comme un vœu.
+- **Des mots lourds** ouvrent une question et un numéro, jamais un nuage à rouvrir. « Je suis nulle » n'est pas une preuve : on propose le fait, et rien n'est relu. La détection se fait sur l'appareil ; elle ratera des phrases, donc « Parler à quelqu'un » reste dans les réglages.
+- **Son propre pas reste** jusqu'à ce qu'elle le change. Le « quand » se demande une fois.
+- **Le clin d'œil est un rappel**, et on peut s'en passer. 11:11 n'est jamais proposé d'office.
+- **Rien n'avance ni ne s'achète par surprise** : Pom+ et ses prix sont dits avant le toucher, « C'est fait » et « C'est arrivé » se défont, un compteur ne s'allume que si on le demande, et jamais pour un poids.
 
 ## L'interface
 
@@ -49,13 +61,15 @@ Le ciel est la page. Quelques règles, à garder quand on ajoute un écran :
 - **Le doré veut dire « allumé »** : une graine gagnée, un choix fait, l'avancée d'une écoute.
 - **Le verre s'anime lui-même** (`rise` sur l'élément `glass`, pas sur son parent) : fondre le groupe éteindrait son flou.
 - **Rien n'apparaît ni ne disparaît d'un coup** : `Say`, `Sous`, `Fuite` et `useSortie` s'en chargent.
+- **Un grand texte passe toujours** : une carte défile (`scroll`) au lieu de recouvrir la phrase, et ce qui compte pour la sécurité reste visible.
+- **Un seul bouton par geste pour VoiceOver** : le rond d'une capsule porte `dup`.
 - **Les bords** : Safari prolonge la page sous ses barres avec la couleur du bord. Un écran plein annonce la sienne avec `useBord`.
 
 Les classes `jour` et `nuit` règlent l'encre et le verre selon le décor, `dedans` selon le réglage clair ou sombre du téléphone.
 
 ### Refaire les images
 
-`scripts/agrandit.py` agrandit `art-src` quatre fois sur le processeur, puis `monde.py`, `pom_hd.py` et `objets_hd.py` en tirent les images de l'appli. Ensuite `apercus.py` (les paysages flous du premier affichage). `bulle.py`, `galet.py` et `humeurs.py` calculent les bulles, les galets et les quatre petits Pom ; `vitrine.py`, l'icône et l'image d'aperçu du lien.
+`scripts/agrandit.py` agrandit `art-src` quatre fois sur le processeur, puis `monde.py`, `pom_hd.py` et `objets_hd.py` en tirent les images de l'appli. Ensuite `apercus.py` (les paysages flous du premier affichage). `bulle.py`, `galet.py` et `humeurs.py` calculent les bulles, les galets et les quatre petits Pom ; `vitrine.py`, l'icône et l'image d'aperçu du lien. `fond_magenta.py` découpe une planche d'objets dessinée sur fond rose (les clins d'œil sans les yeux, les objets des sujets).
 
 ## Changer une phrase
 

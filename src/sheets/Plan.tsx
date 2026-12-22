@@ -1,20 +1,50 @@
 import { useMemo, useState } from 'react'
-import { dayOf, get, mainWish, patchDay, today, useStore } from '../lib/store'
-import { sizeFor } from '../brain/brain'
-import { SIGNS, type Size } from '../story/types'
-import { BANK } from '../story/compose'
+import { dayOf, get, mainWish, patchDay, set, today, useStore } from '../lib/store'
+import { sizeFor, stepsOf, topicFor } from '../brain/brain'
+import type { When } from '../brain/types'
+import { HEARS, SIGNS, type Hear, type Sign, type Size } from '../story/types'
 import { clean } from '../story/words'
-import { Btn, Champ, nb, Sheet, SignIcon, tap, useNav, useT } from '../ui/kit'
+import { buzz, isNative, planReminders } from '../lib/native'
+import { Btn, Champ, Chip, nb, Sheet, SignIcon, Switch, tap, useNav, useT } from '../ui/kit'
 import { Check } from '../ui/Icons'
-/** Changer le signe ou le pas : quelques idées, ou les siennes. */
-export function PickSheet({ what }: { what: 'sign' | 'step' }) {
-  const t = useT(), nav = useNav(); const st = useStore((s) => s); const d = dayOf(st); const [own, setOwn] = useState(what === 'sign' ? (d.sign?.text ?? '') : d.step?.own ? d.step.text : ''); const w = mainWish(st)
-  const steps = useMemo(() => { const s = get(); const th = w?.theme ?? 'self'; const z = sizeFor(s.days, today(), d.mood ?? 'calm'); const pool = BANK[s.lang].steps[th]; const l = ([0, 1, 2] as Size[]).flatMap((q) => [...pool[q]].map((text) => ({ text, size: q }))).sort((a, b) => Math.abs(a.size - z) - Math.abs(b.size - z)).filter((x, i, a) => a.filter((y, k) => k < i && y.size === x.size).length < 3); const c = d.step; return c && !l.some((x) => x.text === c.text) ? [{ text: c.text, size: c.size }, ...l] : l }, []) // eslint-disable-line
-  const ok = () => { const x = clean(own); if (what === 'sign') patchDay({ sign: { text: x } }); else patchDay({ step: { text: x, size: d.step?.size ?? 0, own: true }, done: undefined }); nav.close() }
-  const field = <div className="mt-7"><p className="mb-2.5 text-[1rem] text-ink2">{what === 'sign' ? t.plan.ownSign : t.plan.ownStep}</p><Champ big={false} rows={1} max={80} value={own} onChange={setOwn} onEnter={() => { if (clean(own).length > 2) ok() }} placeholder={what === 'sign' ? t.plan.signPh : t.plan.stepPh} label={what === 'sign' ? t.plan.ownSign : t.plan.ownStep} /></div>
-  return <Sheet title={what === 'sign' ? t.plan.sign : t.plan.step} onClose={nav.close} tall foot={clean(own).length > 2 ? <Btn className="pop" onClick={ok}>{t.save}</Btn> : undefined}>
-    {what === 'sign' ? <div className="-mx-2 grid grid-cols-4 gap-1 pt-1">{SIGNS.map((k) => { const on = d.sign?.key === k; return <button key={k} type="button" aria-pressed={on} aria-label={t.sign[k]} onClick={tap(() => { patchDay({ sign: { key: k } }); nav.close() }, 'light')} className="press relative grid aspect-square place-items-center">{on && <span aria-hidden className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(closest-side,rgba(255,200,90,.85),rgba(255,206,110,.2) 70%,transparent)' }} />}<SignIcon k={k} size={76} className="relative h-[82%] w-[82%] drop-shadow-[0_6px_8px_rgba(50,30,90,.22)]" />{on && <span className="absolute right-1 bottom-1 grid h-6 w-6 place-items-center rounded-full bg-ink text-ground"><Check size={13} /></span>}</button> })}</div>
-      : <ul className="divide-y divide-line">{steps.map((x) => { const on = d.step?.text === x.text; return <li key={x.text}><button type="button" aria-pressed={on} onClick={tap(() => { patchDay({ step: { text: x.text, size: x.size }, done: undefined }); nav.close() }, 'light')} className="press flex min-h-[62px] w-full items-center gap-3 py-2.5 text-left"><span className={`flex-1 text-[1.0625rem] leading-snug first-letter:uppercase ${on ? 'font-extrabold' : ''}`}>{nb(x.text)}</span>{on ? <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-ground"><Check size={15} /></span> : <span className="shrink-0 text-[.875rem] text-ink2">{t.size[x.size]}</span>}</button></li> })}</ul>}
-    {field}
+/** Changer le clin d'œil ou le pas : quelques idées, ou les siennes. */
+export function PickSheet({ what }: { what: 'sign' | 'step' }) { return what === 'sign' ? <Clins /> : <Pas /> }
+function Clins() {
+  const t = useT(), nav = useNav(); const st = useStore((s) => s), d = dayOf(st); const [own, setOwn] = useState(d.sign?.text ?? ''); const hear = !!st.hear
+  const pick = (k: Sign | Hear) => { patchDay({ sign: { key: k }, seen: undefined }); nav.close() }
+  const none = () => { const { off } = get(), avant = dayOf(get()).sign; patchDay({ sign: undefined }); set({ off: [...off.filter((x) => x !== 'sign'), 'sign'] }); nav.close(); nav.toast(t.plan.signOff, () => { set({ off }); patchDay({ sign: avant }) }) }
+  const grid = (l: (Sign | Hear)[]) => <div className="-mx-2 grid grid-cols-4 gap-x-0.5 gap-y-3 pt-1">{l.map((k) => { const on = d.sign?.key === k; return <button key={k} type="button" aria-pressed={on} onClick={tap(() => pick(k), 'light')} className="press flex min-w-0 flex-col items-center gap-1 text-center"><span className="relative grid aspect-square w-[76%] place-items-center">{on && <span aria-hidden className="absolute -inset-1.5 rounded-full" style={{ background: 'radial-gradient(closest-side,rgba(255,200,90,.85),rgba(255,206,110,.2) 70%,transparent)' }} />}<SignIcon k={k} size={76} className="relative h-full w-full drop-shadow-[0_6px_8px_rgba(50,30,90,.22)]" />{on && <span className="absolute right-0 bottom-0 grid h-6 w-6 place-items-center rounded-full bg-ink text-ground"><Check size={13} /></span>}</span><span className={`px-0.5 text-[.75rem] leading-[1.12] text-balance ${on ? 'font-extrabold' : 'text-ink2'}`}>{nb(t.sign[k])}</span></button> })}</div>
+  const H = ({ children }: { children: string }) => <h3 className="mt-7 mb-3 text-[1rem] text-ink2 first:mt-1">{children}</h3>
+  return <Sheet title={t.plan.sign} sub={t.plan.signSub} onClose={nav.close} tall foot={clean(own).length > 2 && clean(own) !== d.sign?.text ? <Btn className="pop" onClick={() => { patchDay({ sign: { text: clean(own) }, seen: undefined }); nav.close() }}>{t.save}</Btn> : <Btn kind="soft" onClick={none}>{t.plan.noSign}</Btn>}>
+    <H>{t.plan.hear}</H>{grid(HEARS)}
+    {!hear && <><H>{t.plan.see}</H>{grid([...SIGNS.filter((x) => x !== 'watch'), 'watch'])}</>}
+    <div className="mt-7 flex items-center gap-3 text-[1rem] leading-snug"><span className="flex-1">{t.plan.onlyHear}</span><Switch on={hear} set={(v) => set({ hear: v })} label={t.plan.onlyHear} /></div>
+    <H>{t.plan.ownSign}</H><Champ big={false} rows={1} max={80} value={own} onChange={setOwn} placeholder={t.plan.signPh} label={t.plan.ownSign} />
   </Sheet>
 }
+function Pas() {
+  const t = useT(), nav = useNav(); const st = useStore((s) => s), d = dayOf(st), w = mainWish(st); const [own, setOwn] = useState(d.step?.own ? d.step.text : '')
+  // la bonne taille d'abord, trois de chaque ; le pas du moment en tête s'il n'y est pas
+  const steps = useMemo(() => { const s = get(); const z = sizeFor(s.days, today(), d.mood ?? 'calm'); const pool = stepsOf(s.lang, w?.theme ?? 'self', topicFor(w, s)); const l = ([0, 1, 2] as Size[]).flatMap((q) => pool[q].map((text) => ({ text, size: q }))).sort((a, b) => Math.abs(a.size - z) - Math.abs(b.size - z)).filter((x, i, a) => a.filter((y, k) => k < i && y.size === x.size).length < 4); const c = d.step; return c && !c.own && !l.some((x) => x.text === c.text) ? [{ text: c.text, size: c.size }, ...l] : l }, []) // eslint-disable-line
+  const garde = (s: { text: string; size: Size; own?: boolean; picked?: boolean }) => { patchDay({ step: { ...s, wish: w?.id }, done: undefined }); void planReminders(); nav.close() }
+  const x = clean(own), neuf = x.length > 2 && x !== (d.step?.own ? d.step.text : '')
+  return <Sheet title={t.plan.step} onClose={nav.close} tall foot={neuf ? <Btn className="pop" onClick={() => garde({ text: x, size: d.step?.size ?? 0, own: true })}>{t.save}</Btn> : undefined}>
+    <Champ big={false} rows={1} max={90} value={own} onChange={setOwn} onEnter={() => { if (neuf) garde({ text: x, size: d.step?.size ?? 0, own: true }) }} placeholder={t.plan.stepPh} label={t.plan.ownStep} /><p className="mt-2 mb-5 px-1 text-[.875rem] leading-snug text-ink2">{t.plan.ownStep}. {t.plan.keep}</p>
+    <ul className="divide-y divide-line">{steps.map((y) => { const on = d.step?.text === y.text; return <li key={y.text}><button type="button" aria-pressed={on} onClick={tap(() => garde({ text: y.text, size: y.size, picked: true }), 'light')} className="press flex min-h-[62px] w-full items-center gap-3 py-2.5 text-left"><span className={`flex-1 text-[1.0625rem] leading-snug first-letter:uppercase ${on ? 'font-extrabold' : ''}`}>{nb(y.text)}</span>{on ? <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-ground"><Check size={15} /></span> : <span className="shrink-0 text-[.875rem] text-ink2">{t.size[y.size]}</span>}</button></li> })}</ul>
+  </Sheet>
+}
+export const QUAND: When['k'][] = ['now', 'noon', 'home', 'bed', 'own']
+/** Le moment du petit pas : demandé une fois, retenu, changé d'un toucher. */
+export function WhenSheet() {
+  const t = useT(), nav = useNav(); const w = useStore((s) => s.when); const [own, setOwn] = useState(w?.k === 'own' ? (w.text ?? '') : ''), [libre, setLibre] = useState(w?.k === 'own')
+  const garde = (x: When) => { set({ when: { ...x, remind: w?.remind } }); void planReminders(); buzz('success') }; const sonne = w && (w.k === 'noon' || w.k === 'home' || w.k === 'bed')
+  return <Sheet title={t.when.t} sub={t.when.sub} onClose={nav.close} foot={libre ? <Btn disabled={clean(own).length < 3} onClick={() => { garde({ k: 'own', text: clean(own) }); nav.close() }}>{t.save}</Btn> : undefined}>
+    <div className="flex flex-wrap gap-2 pt-1 pb-2">{QUAND.map((k) => <Chip key={k} on={libre ? k === 'own' : (w?.k ?? 'now') === k} onClick={() => { if (k === 'own') { setLibre(true); return } setLibre(false); garde({ k }); if (!isNative || k === 'now') setTimeout(nav.close, 240) }}>{t.when[k]}</Chip>)}</div>
+    {libre && <div className="mt-3 pb-1"><Champ auto big={false} rows={1} max={50} value={own} onChange={setOwn} onEnter={() => { if (clean(own).length > 2) { garde({ k: 'own', text: clean(own) }); nav.close() } }} placeholder={t.when.ph} label={t.when.own} /></div>}
+    {isNative && sonne && !libre && <div className="mt-4 flex min-h-12 items-center gap-3 pb-2 text-[1.0625rem]"><span className="flex-1">{t.when.remind}</span><Switch on={!!w.remind} set={(v) => { set({ when: { ...w, remind: v } }); void planReminders() }} label={t.when.remind} /></div>}
+  </Sheet>
+}
+/** À quelle heure commence sa journée ? Le matin, le soir et les histoires suivent. */
+const DECALE = [0, 5, 8, 12]
+export function SoirSheet() { const t = useT(), nav = useNav(); const s = useStore((x) => x.shift ?? 0); return <Sheet title={t.set.soirT} sub={t.set.soirSub} onClose={nav.close}><div className="flex flex-wrap gap-2 pt-1 pb-3">{t.set.soirL.map((l, i) => <Chip key={l} on={DECALE[i] === s} onClick={() => { set({ shift: DECALE[i] }); void planReminders(); setTimeout(nav.close, 240) }}>{l}</Chip>)}</div></Sheet> }
+export const debutDe = (shift = 0) => Math.max(0, DECALE.indexOf(shift))

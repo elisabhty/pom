@@ -1,7 +1,8 @@
 // Ce que Pom apprend, calculé sur le téléphone avec les journées de la personne. Fonctions pures, testées dans tests/brain.test.mjs
 import type { Day, Fear, Proof, State, StepSel, SignSel, Wish } from './types.ts'
-import type { Lang, Lever, Mood, Sign, Size, Theme } from '../story/types.ts'
-import { LEVERS, MOODS, SIGNS } from '../story/types.ts'
+import type { Arme, Hear, Lang, Lever, Mood, Sign, Size, Theme } from '../story/types.ts'
+import { HEARS, LEVERS, MOODS, SIGNS } from '../story/types.ts'
+import { softOf, TOPIC_BY_THEME, topicOf, TOPICS, type Topic } from '../story/topics.ts'
 import { BANK, rand } from '../story/compose.ts'
 import { addDays } from '../lib/growth.js'
 export type Slot = 'morning' | 'day' | 'evening'
@@ -17,15 +18,17 @@ export function bet(days: Record<string, Day>, today: string, hour: number): { m
   const f = feats(today, hour, days[addDays(today, -1)]); const s = MOODS.map((m) => { const own = obs.filter((o) => o.m === m); let v = Math.log(own.length + PRIOR[m]); f.forEach((x) => { v += 0.8 * Math.log((own.filter((o) => o.f.includes(x)).length + 0.9) / (own.length + 0.9 * 4)) }); return v })
   const mx = Math.max(...s), e = s.map((v) => Math.exp(v - mx)), t = e.reduce((a, b) => a + b, 0); const i = s.indexOf(mx); return { mood: MOODS[i], p: e[i] / t, n: obs.length }
 }
-export const betScore = (days: Record<string, Day>) => { const l = Object.keys(days).sort().filter((k) => days[k].bet && days[k].mood); return { n: l.length, hit: l.filter((k) => days[k].bet === days[k].mood).length, last: l.slice(-10).map((k) => days[k].bet === days[k].mood) } }
+export const betScore = (days: Record<string, Day>) => { const l = Object.keys(days).sort().filter((k) => days[k].bet && days[k].mood); const top = MOODS.map((m) => ({ m, c: l.filter((k) => days[k].mood === m).length })).sort((a, b) => b.c - a.c)[0]; return { n: l.length, hit: l.filter((k) => days[k].bet === days[k].mood).length, /** ce que donnerait la même réponse tous les jours */ base: top.c, baseM: top.m, last: l.slice(-10).map((k) => days[k].bet === days[k].mood) } }
 /** Ce qu'une écoute a déclenché : le pas fait compte le plus, le signe vu un peu, l'écoute finie un peu. */
 export const reward = (d: Day) => (d.done ? 0.7 : 0) + (d.seen?.length ? 0.2 : 0) + ((d.heard ?? 0) >= 0.8 ? 0.1 : 0)
-export type Arm = { lever: Lever; n: number; done: number }
+export type Arm = { lever: Arme; n: number; done: number }
 export const arms = (days: Record<string, Day>, today = '9999'): Arm[] => LEVERS.map((lever) => { const l = Object.keys(days).filter((k) => k < today && days[k].lever === lever && days[k].step).map((k) => days[k]); return { lever, n: l.length, done: l.filter((d) => d.done).length } })
-const FIRST: Record<Mood, Lever[]> = { flat: ['body', 'rehearse', 'letter', 'proof', 'future', 'pebble'], tense: ['body', 'pebble', 'proof', 'letter', 'rehearse', 'future'], calm: ['future', 'proof', 'letter', 'pebble', 'rehearse', 'body'], lively: ['rehearse', 'pebble', 'future', 'proof', 'letter', 'body'] }
+const FIRST: Record<Mood, Arme[]> = { flat: ['body', 'rehearse', 'letter', 'proof', 'future', 'pebble'], tense: ['body', 'pebble', 'proof', 'letter', 'rehearse', 'future'], calm: ['future', 'proof', 'letter', 'pebble', 'rehearse', 'body'], lively: ['rehearse', 'pebble', 'future', 'proof', 'letter', 'body'] }
 const beta = (a: number, b: number, R: () => number) => { const g = (k: number): number => { if (k < 1) return g(k + 1) * Math.pow(R() || 1e-9, 1 / k); const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d); for (;;) { let x = 0, v = 0; do { x = Math.sqrt(-2 * Math.log(R() || 1e-9)) * Math.cos(6.283185307 * R()); v = 1 + c * x } while (v <= 0); v = v * v * v; const u = R(); if (Math.log(u || 1e-9) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v } }; const x = g(a), y = g(b); return x / (x + y) }
 /** Quelle écoute aujourd'hui ? Pom essaie chaque sorte une fois, puis tire au sort en faveur de ce qui marche (échantillonnage de Thompson). */
 export function pickLever(st: State, today: string, mood: Mood): { lever: Lever; tried: boolean } {
+  // un vœu qui ne dépend pas que de la personne : on prend soin d'elle, on ne raconte pas la fin
+  const soft = softOf(topicFor(mainWish(st), st)); if (soft) { const k = Object.keys(st.days).filter((x) => x < today && st.days[x].lever).length; const real = soft === 'wait' && !st.off.includes('proof') && st.proofs.some((p) => p.kind === 'note' && !p.hard && p.day < today); return { lever: (['care', 'body', real ? 'proof' : 'care'] as Lever[])[k % 3], tried: false } }
   if (st.season.letter === today) return { lever: 'letter', tried: false }
   const off = new Set<Lever>([...(st.off.includes('future') ? (['future', 'letter'] as Lever[]) : []), ...(st.off.includes('proof') ? (['proof'] as Lever[]) : [])]); const past = Object.keys(st.days).filter((k) => k < today && st.days[k].lever).sort(); const lasts = past.slice(-2).map((k) => st.days[k].lever)
   const ok = LEVERS.filter((l) => !off.has(l) && !(lasts.length === 2 && lasts[0] === l && lasts[1] === l)); const seen = new Set(past.map((k) => st.days[k].lever)); const fresh = FIRST[mood].filter((l) => ok.includes(l) && !seen.has(l)); if (fresh.length) return { lever: fresh[0], tried: true }
@@ -36,21 +39,30 @@ export function pickLever(st: State, today: string, mood: Mood): { lever: Lever;
 /** Taille du pas : elle grandit quand ça passe, elle rapetisse quand ça coince. */
 export function sizeFor(days: Record<string, Day>, today: string, mood: Mood): Size {
   const l = Object.keys(days).filter((k) => k < today && days[k].step).sort().slice(-5).map((k) => days[k]); let s = l.length ? l[l.length - 1].step!.size : 0; const rate = l.length ? l.filter((d) => d.done).length / l.length : 0.5
-  const last = l.slice(-2); if (last.length === 2 && last.every((d) => !d.done)) s = 0; else if (l.length >= 3 && rate >= 0.7 && last.every((d) => d.done)) s = Math.min(2, s + 1) as Size; if (mood === 'flat') s = 0; if (mood === 'tense') s = Math.min(1, s) as Size; return s as Size
+  const last = l.slice(-2); if (last.length === 2 && last.every((d) => !d.done)) s = 0; else if (l.length >= 3 && rate >= 0.7 && last.every((d) => d.done)) s = Math.min(2, s + 1) as Size; if (mood === 'flat') s = 0; if (mood === 'tense') s = Math.min(1, s) as Size; if (mood === 'lively' && !(last.length === 2 && last.every((d) => !d.done))) s = Math.max(1, s) as Size; return s as Size
 }
-export function pickStep(st: State, today: string, mood: Mood, theme: Theme, skip = 0): StepSel {
-  const size = sizeFor(st.days, today, mood); const pool = BANK[st.lang].steps[theme]; const used = new Map<string, string>(); Object.keys(st.days).sort().forEach((k) => { const t = st.days[k].step?.text; if (t && k < today) used.set(t, k) }); const R = rand(hash(today + theme + 'pas'))
+/** Le sujet du vœu : celui qu'elle a confirmé, sinon celui qu'on lit dans ses mots. */
+export const topicFor = (w: Pick<Wish, 'text' | 'theme' | 'topic'> | null, st: Pick<State, 'lang' | 'obstText'>): Topic | null => (!w ? null : w.topic !== undefined ? w.topic : (topicOf(w.text, st.lang, st.obstText) ?? TOPIC_BY_THEME[w.theme]))
+/** Un vœu où il s'agit d'arrêter de vérifier : ni signe à guetter, ni pas qui vérifie. */
+export const checking = (w: Pick<Wish, 'text'> | null) => !!w && /(vérifi|\btocs?\b|\bcheck|\bocd\b)/i.test(w.text)
+export const stepsOf = (l: Lang, theme: Theme, topic?: Topic | null) => (topic ? TOPICS[topic][l].steps : BANK[l].steps[theme])
+/** Son propre pas reste d'un jour à l'autre. Celui qu'elle a choisi et pas encore fait aussi. */
+export function keptStep(st: State, today: string): StepSel | null { const w = mainWish(st); const k = Object.keys(st.days).filter((x) => x < today && st.days[x].step).sort().at(-1); const d = k ? st.days[k] : null, s = d?.step; return s && (!s.wish || s.wish === w?.id) && (s.own || (s.picked && !d!.done)) ? s : null }
+export function pickStep(st: State, today: string, mood: Mood, theme: Theme, skip = 0, topic?: Topic | null): StepSel {
+  const kept = skip ? null : keptStep(st, today); if (kept) return kept
+  const size = sizeFor(st.days, today, mood); const pool = stepsOf(st.lang, theme, topic); const used = new Map<string, string>(); Object.keys(st.days).sort().forEach((k) => { const t = st.days[k].step?.text; if (t && k < today) used.set(t, k) }); const R = rand(hash(today + theme + 'pas'))
   const all = ([size, size > 0 ? size - 1 : 1, 2 - (size === 2 ? 2 : 0)] as Size[]).flatMap((z, q) => pool[z].map((text) => ({ text, size: z, q, u: used.get(text) ?? '', r: R() }))).filter((x, i, a) => a.findIndex((y) => y.text === x.text) === i).sort((a, b) => a.q - b.q || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) || a.r - b.r); const x = all[skip % all.length]; return { text: x.text, size: x.size }
 }
+/** L'heure miroir n'est jamais proposée d'office : elle reste dans la liste, pour qui y tient. */
 export function pickSign(st: State, today: string, skip = 0): SignSel {
-  const last = new Map<Sign, string>(); Object.keys(st.days).sort().forEach((k) => { const s = st.days[k].sign?.key; if (s && k < today) last.set(s, k) }); const R = rand(hash(today + 'signe')); const l = SIGNS.map((key) => ({ key, u: last.get(key) ?? '', r: R() })).sort((a, b) => (a.u < b.u ? -1 : a.u > b.u ? 1 : a.r - b.r)); return { key: l[skip % l.length].key }
+  const last = new Map<Sign | Hear, string>(); Object.keys(st.days).sort().forEach((k) => { const s = st.days[k].sign?.key; if (s && k < today) last.set(s, k) }); const R = rand(hash(today + 'signe')); const l = [...(st.hear ? [] : SIGNS.filter((x) => x !== 'watch')), ...HEARS].map((key) => ({ key, u: last.get(key) ?? '', r: R() })).sort((a, b) => (a.u < b.u ? -1 : a.u > b.u ? 1 : a.r - b.r)); return { key: l[skip % l.length].key }
 }
 export const mainWish = (st: State): Wish | null => st.wishes.find((w) => w.id === st.main && !w.arrived) ?? st.wishes.find((w) => !w.arrived) ?? null
 /** Les preuves à relire : les moins relues d'abord, les plus récentes ensuite. */
-export function pickProofs(st: State, today: string, n = 2): Proof[] { const real = st.proofs.filter((p) => p.day < today && p.kind !== 'sign' && p.kind !== 'start'); return [...real].sort((a, b) => (st.said['pr-' + a.id] ?? -1) - (st.said['pr-' + b.id] ?? -1) || b.at - a.at).slice(0, n) }
+export function pickProofs(st: State, today: string, n = 2): Proof[] { const real = st.proofs.filter((p) => p.day < today && p.kind !== 'sign' && p.kind !== 'start' && !p.hard); return [...real].sort((a, b) => (st.said['pr-' + a.id] ?? -1) - (st.said['pr-' + b.id] ?? -1) || b.at - a.at).slice(0, n) }
 /** Une question par jour, pas plus : c'est comme ça que les histoires deviennent précises sans questionnaire. */
 export type Ask = 'place' | 'who' | 'detail' | 'feel' | 'photo' | 'call' | 'voice'
-export function nextAsk(st: State): Ask | null { const w = mainWish(st); if (!w) return null; const l: [Ask, boolean][] = [['place', !w.place], ['who', !w.who], ['detail', !w.detail], ['voice', !w.voice], ['feel', !w.feel], ['call', !st.call], ['photo', !w.photo]]; return l.find(([k, need]) => need && !st.asked.includes(k + ':' + w.id))?.[0] ?? null }
+export function nextAsk(st: State): Ask | null { const w = mainWish(st); if (!w) return null; const soft = softOf(topicFor(w, st)); const l: [Ask, boolean][] = soft ? (soft === 'wait' ? [['who', !w.who]] : []) : [['place', !w.place], ['who', !w.who], ['detail', !w.detail], ['voice', !w.voice], ['feel', !w.feel], ['call', !st.call && st.plus], ['photo', !w.photo]]; return l.find(([k, need]) => need && !st.asked.includes(k + ':' + w.id))?.[0] ?? null }
 /** L'aigrette du ciel : chaque preuve est une graine. Pleine, elle s'envole et une plus grande commence. */
 export const TIERS = [12, 24, 40, 60, 80, 100]
 export function puff(st: State) { let left = st.proofs.length; for (let i = 0; i < st.puffs; i++) left -= TIERS[Math.min(i, TIERS.length - 1)]; const size = TIERS[Math.min(st.puffs, TIERS.length - 1)]; const filled = Math.max(0, Math.min(size, left)); return { size, filled, level: st.puffs + 1, over: Math.max(0, left - size), list: [...st.proofs].sort((a, b) => a.at - b.at).slice(st.proofs.length - Math.max(0, left)).slice(0, size) } }
