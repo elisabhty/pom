@@ -37,6 +37,8 @@ export type Bank = {
   /** Les vœux qui ne dépendent pas que de la personne : on ne raconte jamais la fin. */
   soft: Record<'wait' | 'loss', { first: string[]; scripts: Script[] }>
   /** Des parades plus justes quand on connaît le sujet. */
+  /** Pour redire le lieu, les gens et le détail qu'elle a donnés. */
+  mien: { t: string; place: string; who: string; detail: string }
   answers: { people: Partial<Record<Obst, string>>; trade: Partial<Record<Obst, string>> }
   signs: Record<Sign | Hear, string>; steps: Record<Theme, [string[], string[], string[]]>; wishes: Record<Theme, string[]>
   night: { intro: string[]; calm: string[]; open: string; later: string; wind: string[][]; none: string; eps: Episode[]; free: Script[] }

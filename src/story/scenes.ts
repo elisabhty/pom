@@ -1,6 +1,7 @@
 // Des scènes en plus pour chaque sujet : après un mois, un matin ne doit pas ressembler à un autre.
 // Une image, un geste, un son. Pas de promesse ; pour les vœux fragiles, rien que le présent.
 import type { Topic } from './topics.ts'
+import type { Lang } from './types.ts'
 type P = { scene: [string, string, string, string]; habit: string }
 export const PLUS: Record<Topic, { fr: P; en: P }> = {
   job: {
@@ -21,6 +22,9 @@ export const PLUS: Record<Topic, { fr: P; en: P }> = {
   sound: {
     fr: { scene: ['Tu appuies sur enregistrer, et la pièce devient très calme.', 'Par une fenêtre ouverte, tu entends ton morceau.', 'Une prise suffit. Tu le sais avant même de la réécouter.', 'Quelqu’un s’est endormi en t’écoutant, et te remercie.'], habit: 'Tu laisses une minute de silence, avant de commencer.' },
     en: { scene: ['You press record, and the room goes very quiet.', 'Through an open window, you hear your own track.', 'One take is enough. You know it before you even listen back.', 'Someone fell asleep listening to you, and says thank you.'], habit: 'You leave one minute of silence before you start.' } },
+  tell: {
+    fr: { scene: ['Tu appuies sur enregistrer, et la pièce devient très calme.', 'Dans le bus, quelqu’un lance ton histoire, et regarde par la fenêtre.', 'Une prise suffit. Tu le sais avant même de la réécouter.', 'Quelqu’un s’est endormi en t’écoutant, et te remercie.'], habit: 'Tu laisses une minute de silence, avant de commencer.' },
+    en: { scene: ['You press record, and the room goes very quiet.', 'On the bus, someone starts your story, and looks out the window.', 'One take is enough. You know it before you even listen back.', 'Someone fell asleep listening to you, and says thank you.'], habit: 'You leave one minute of silence before you start.' } },
   film: {
     fr: { scene: ['Quelqu’un te parle d’un détail que personne ne devait voir.', 'Sur le tournage, on attend ton signal. Tu prends une seconde de plus.', 'Le générique défile. Tu lis chaque prénom.', 'Tu regardes ton film une dernière fois, et tu fermes le projet.'], habit: 'Tu vois des plans partout, même à l’arrêt de bus.' },
     en: { scene: ['Someone mentions a detail nobody was supposed to notice.', 'On set, they’re waiting for your signal. You take one more second.', 'The credits roll. You read every single name.', 'You watch your film one last time, and you close the project.'], habit: 'You see shots everywhere, even at the bus stop.' } },
@@ -84,4 +88,32 @@ export const PLUS: Record<Topic, { fr: P; en: P }> = {
   trip: {
     fr: { scene: ['Ton sac est trop lourd, et ça n’a aucune importance.', 'Dans un train, tu montres une photo à quelqu’un qui ne parle pas ta langue. Vous riez.', 'Le matin, tu ouvres les volets. Tu avais oublié la vue.', 'Tu écris une carte postale. Il n’y a pas assez de place.'], habit: 'Tu manges dehors, à une heure qui n’est pas celle des repas.' },
     en: { scene: ['Your bag is too heavy, and it doesn’t matter at all.', 'On a train, you show a photo to someone who doesn’t speak your language. You both laugh.', 'In the morning, you open the shutters. You had forgotten the view.', 'You’re writing a postcard. There isn’t enough room.'], habit: 'You’re eating outside, at a time that isn’t mealtime.' } },
+}
+/** Ce qui est collé sur le couvercle de la boîte : l'histoire du soir commence avec quelque chose de son vœu à elle. */
+export const OBJET: Partial<Record<Topic, Record<Lang, string>>> = {
+  job: { fr: 'Sur le couvercle, tu avais collé un vieux badge de visiteur, avec ton nom mal écrit.', en: 'On the lid, you had taped an old visitor badge, with your name spelled wrong.' },
+  launch: { fr: 'Sur le couvercle, tu avais collé un premier logo, dessiné au stylo.', en: 'On the lid, you had taped a first logo, drawn in pen.' },
+  sell: { fr: 'Sur le couvercle, tu avais collé une petite annonce découpée, avec ton prix dessus.', en: 'On the lid, you had taped a small ad you had cut out, with your price on it.' },
+  build: { fr: 'Sur le couvercle, tu avais collé la toute première image de ton projet. Elle est moche, et tu l’adores.', en: 'On the lid, you had taped the very first picture of your project. It’s ugly, and you love it.' },
+  clients: { fr: 'Sur le couvercle, tu avais collé la carte de ton tout premier client.', en: 'On the lid, you had taped the card of your very first client.' },
+  guide: { fr: 'Sur le couvercle, tu avais collé un mot de la toute première personne que tu as aidée.', en: 'On the lid, you had taped a note from the very first person you helped.' },
+  study: { fr: 'Sur le couvercle, tu avais collé une fiche de révision, cornée, pleine de flèches.', en: 'On the lid, you had taped a study card, worn at the corners, covered in arrows.' },
+  write: { fr: 'Sur le couvercle, tu avais collé une page pleine de ratures. La toute première.', en: 'On the lid, you had taped a page full of crossed-out lines. The very first one.' },
+  create: { fr: 'Sur le couvercle, tu avais collé un premier essai, un peu de travers.', en: 'On the lid, you had taped a first try, a little crooked.' },
+  audience: { fr: 'Sur le couvercle, tu avais collé ton tout premier message de quelqu’un que tu ne connaissais pas.', en: 'On the lid, you had taped your very first message from someone you didn’t know.' },
+  earn: { fr: 'Sur le couvercle, tu avais collé une addition, faite au dos d’un ticket.', en: 'On the lid, you had taped some math, done on the back of a receipt.' },
+  save: { fr: 'Sur le couvercle, tu avais collé une petite liste de dépenses, presque toutes barrées.', en: 'On the lid, you had taped a short list of bills, almost all crossed off.' },
+  meet: { fr: 'Sur le couvercle, tu avais collé un ticket de café. Deux cafés.', en: 'On the lid, you had taped a coffee receipt. Two coffees.' },
+  couple: { fr: 'Sur le couvercle, tu avais collé un mot laissé un matin, sur la table de la cuisine.', en: 'On the lid, you had taped a note left one morning, on the kitchen table.' },
+  family: { fr: 'Sur le couvercle, tu avais collé une photo de famille un peu floue. Tout le monde parle en même temps.', en: 'On the lid, you had taped a blurry family photo. Everyone is talking at once.' },
+  buy: { fr: 'Sur le couvercle, tu avais collé le plan d’un chez-toi, dessiné à la main.', en: 'On the lid, you had taped the floor plan of a home, drawn by hand.' },
+  move: { fr: 'Sur le couvercle, tu avais collé un bout de carte, avec un endroit entouré.', en: 'On the lid, you had taped a piece of a map, with one place circled.' },
+  sound: { fr: 'Sur le couvercle, tu avais collé une pochette, dessinée à la main.', en: 'On the lid, you had taped some cover art, drawn by hand.' },
+  tell: { fr: 'Sur le couvercle, tu avais collé un premier texte, plein de petites marques pour respirer.', en: 'On the lid, you had taped a first script, full of little marks for where to breathe.' },
+  film: { fr: 'Sur le couvercle, tu avais collé un ticket de cinéma, avec ton titre écrit au dos.', en: 'On the lid, you had taped a movie ticket, with your title written on the back.' },
+  sport: { fr: 'Sur le couvercle, tu avais collé un calendrier, avec des petites croix au crayon.', en: 'On the lid, you had taped a calendar, with small pencil crosses.' },
+  speak: { fr: 'Sur le couvercle, tu avais collé un petit papier avec trois mots, pour te lancer.', en: 'On the lid, you had taped a small card with three words on it, to get you started.' },
+  habit: { fr: 'Sur le couvercle, tu avais collé une date, écrite en gros.', en: 'On the lid, you had taped a date, written in big numbers.' },
+  peace: { fr: 'Sur le couvercle, tu avais collé une feuille d’arbre séchée. Elle vient d’un jour calme.', en: 'On the lid, you had taped a dried leaf. It came from a quiet day.' },
+  trip: { fr: 'Sur le couvercle, tu avais collé un bout de carte, avec un trajet au crayon.', en: 'On the lid, you had taped a piece of a map, with a route in pencil.' },
 }

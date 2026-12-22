@@ -26,7 +26,7 @@ const FR: Partial<Record<Topic, R>> = {
   build: [[r('jeu'), 'sortir ton jeu'], [r('appli'), 'sortir ton appli'], [r('site'), 'faire ton site'], [r('robot'), 'fabriquer ton robot'], [r('meuble'), 'fabriquer ton meuble']],
   sell: [[r(`(?:vendre|céder|revendre) (?:mon|ma) (${LX})`), (m) => `vendre ${LIEU[m[1].toLowerCase()]} ${m[1].toLowerCase()}`], [r('(?:vendre|revendre) (?:mon|ma|notre) (maison|appartement)'), (m) => 'vendre ' + (/maison/i.test(m[1]) ? 'ta maison' : 'ton appartement')]],
   job: [[r('cdi\\b'), 'décrocher un CDI'], [r('retrouver (?:du|un) (?:travail|emploi|boulot|job)'), 'retrouver du travail'], [r('promotion|promue?'), 'avoir ta promotion'], [r('stage'), 'trouver un stage'], [r('alternance'), 'trouver une alternance'], [r('changer de (?:travail|boulot|métier|job)|reconver'), 'changer de travail'], [r('travaill|travail|emploi|boulot|job|poste'), 'trouver un travail qui te va']],
-  audience: [[r('consultations?'), 'vivre de tes consultations'], [r('podcast'), 'faire vivre ton podcast'], [r('chaîne|youtube|vidéos'), 'faire vivre ta chaîne']],
+  audience: [[r('consultations?'), 'vivre de tes consultations'], [r('chaîne|youtube|vidéos'), 'faire vivre ta chaîne']],
   earn: [[r('augmentation'), 'avoir ton augmentation']],
   save: [[r('dettes?|rembours|crédit'), 'rembourser'], [r('de côté|épargn|économis'), 'mettre de côté']],
   couple: [[r('mari(?:er|age)|épous'), 'te marier']],

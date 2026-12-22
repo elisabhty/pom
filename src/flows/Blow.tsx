@@ -19,7 +19,7 @@ export function Blow({ text, wish, light, onGone, onDone }: { text: string; wish
       <button type="button" aria-label={t.blow.btn} disabled={b.gone} {...b.hold} className="absolute inset-x-0 bottom-[18%] z-0 h-[56%] rounded-full" style={{ touchAction: 'none' }}>{b.lv > 0.05 && !reduced() && <span aria-hidden className="absolute top-[4%] left-1/2 -ml-[36%] h-[74%] w-[72%] rounded-full border border-white/80" style={{ animation: 'ring 1s ease-out infinite' }} />}</button>
       <div ref={head} className="halo pointer-events-none absolute inset-x-0 px-7 text-center" style={{ top: 'calc(var(--st) + 34px)' }}>
         <h1 ref={h} tabIndex={-1} key={String(b.gone)} className="rise text-[1.0625rem] font-medium opacity-80">{b.gone ? (wish ? t.blow.goneWish : t.blow.gone) : wish ? t.blow.tWish : t.blow.t}</h1>
-        <p className="sr-only">{text}</p>
+        <p className="sr-only">{text}</p>{!b.gone && <button type="button" className="sr-only pointer-events-auto" onClick={b.seul}>{t.blow.seul}</button>}
         <p ref={mots} className="mots mt-3 text-[clamp(1.9rem,9.2cqw,2.75rem)] leading-[1.1]" style={{ animation: 'rise .8s .28s var(--out) backwards' }} aria-hidden>{w.map((x, i) => <span key={i} aria-hidden><span className="inline-block whitespace-nowrap">{[...x].map((c, k) => { const o = b.p > 0 ? 1 - Math.max(0, Math.min(1, (P - (at.current[n++] ?? 0) - 0.02) / 0.1)) : 1; return <span key={k} data-l style={{ opacity: o }}>{c}</span> })}</span>{i < w.length - 1 ? ' ' : ''}</span>)}</p>
       </div>
       <Foot ref={low} className="text-center text-[#fff8ec]" style={{ opacity: b.gone ? 0 : 1, transition: 'opacity .4s', textShadow: '0 1px 8px rgba(16,28,8,.75)' }}>

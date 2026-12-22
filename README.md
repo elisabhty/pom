@@ -41,14 +41,16 @@ Le texte est composé sur l'appareil à partir d'une banque de phrases et de ce 
 
 ## Ce que Pom ne fait pas
 
-Ces règles viennent de deux séances d'essai (trente personnes jouées par des IA, cinq réunions, puis une deuxième partie). Elles sont vérifiées dans `tests/voeux.test.mjs`.
+Ces règles viennent de trois séances d'essai avec des personnes jouées par des IA (trente, cinq réunions, trente de nouveau, puis les quinze les plus gênées). Elles sont vérifiées dans `tests/voeux.test.mjs`.
 
 - **Les mots de la personne ne sont jamais retouchés.** Une version « comme si c'était fait » peut être proposée, seulement si elle est sûre (`present`) ; au moindre doute, rien.
 - **Le sujet se dit avec ses mots, et se corrige** : « J'ai compris : partir seul à Lisbonne. » (`sesMots`), le nom du sujet en petit, « Corriger ». Quand Pom ne sait pas, il demande. Les pas, les scènes (`topics.ts`, `scenes.ts`) et les épisodes suivent ce sujet.
-- **Un vœu fragile** (santé, enfant attendu, absence) n'est jamais nommé. Pas de clin d'œil, pas de « c'est arrivé », pas de « dans un an », pas de caillou. Après une perte, le vœu n'est pas relu comme un vœu : il devient « Pour maman. ». « Reparler à maman » : une distance ou une absence ? On demande (`loin`).
+- **Un vœu fragile** (santé, enfant attendu, absence) n'est jamais nommé. Pas de clin d'œil, pas de « c'est arrivé », pas de « dans un an », pas de caillou. Après une perte, le mot « vœu » n'est plus jamais dit (`ok`, dans `compose.ts`) : il devient « Pour maman. », et sa plante n'a ni étape ni compte à rebours. « Reparler à maman » : une distance ou une absence ? On demande (`loin`).
 - **Des mots lourds** ouvrent une question et un numéro, jamais un nuage à rouvrir. « Je suis nulle » n'est pas une preuve : on propose le fait, et rien n'est relu. La détection se fait sur l'appareil ; elle ratera des phrases, donc « Parler à quelqu'un » reste dans les réglages.
-- **Un soir de peine n'est pas maquillé** : quand la preuve dit une peine (`peine`), l'épisode l'accueille sans en faire une réussite, et elle ne revient jamais comme un encouragement (`encourage`).
+- **Un soir de peine n'est pas maquillé** : quand la preuve dit une peine (`peine`), l'épisode l'accueille sans en faire une réussite, et elle ne revient jamais comme un encouragement (`encourage`). C'est vrai aussi quand elle garde ses mots « sans les relire » (`dure`).
 - **On ne joue pas avec quelqu'un qui va mal** : pas de pari pour un vœu fragile, ni quand on se dit à plat. Le pari se coupe là où il gêne.
+- **Ce qu'elle raconte revient** : le lieu, les gens et le détail qu'elle a donnés sont dits dès la minute suivante, puis au moins tous les trois jours (`mien`). La boîte du premier soir porte quelque chose de son vœu (`OBJET`).
+- **Une date proche ne saute pas un an** : l'histoire se passe quelques mois plus tard (`near`).
 - **Son propre pas reste** jusqu'à ce qu'elle le change. Le « quand » se demande une fois, et rien n'est coché à sa place.
 - **Le clin d'œil est un rappel**, dit une fois, et on peut s'en passer. Le premier n'oblige pas à voir. 11:11 n'est jamais proposé d'office.
 - **Le rythme se règle** : silences vifs, posés ou lents (Réglages) ; une respiration, elle, n'est jamais pressée.

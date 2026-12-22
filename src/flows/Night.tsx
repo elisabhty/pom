@@ -11,7 +11,7 @@ import { hush, warm } from '../voice/voice'
 import { buzz } from '../lib/native'
 import { chime } from '../lib/sfx'
 import { stage } from '../ui/stage'
-import { Art, Btn, Chip, Foot, nb, Round, Say, Sous, tap, useFocusTitle, useFondu, useNav, usePousse, useT } from '../ui/kit'
+import { Art, Btn, Chip, Foot, nb, Round, Say, Sous, taille, tap, useFocusTitle, useFondu, useNav, usePousse, useT } from '../ui/kit'
 import { Play, X } from '../ui/Icons'
 import { Listen } from './Listen'
 import { Dur, Lourd, Sos } from './Filet'
@@ -23,7 +23,7 @@ export function Night({ again, only }: { again?: boolean; only?: boolean }) {
   const [txt, setTxt] = useState('')
   useEffect(() => { stage({ view: 'night', night: true, dim: step === 'wind' || step === 'end' ? 0.9 : step === 'proof' ? 0.32 : 0.28 }) }, [step])
   useEffect(() => { warm(get().lang); return () => { show.current?.stop(); hush(); stage({ night: false, dim: 0 }) } }, [])
-  const ctx = (note: string | null) => { const c = context(get()); return { ...c, proofs: note ? [{ text: note, ago: 0, wd: 0 }] : [] } }
+  /* ce qu'elle a gardé « sans le relire » dit quand même quel soir c'est */ const dure = useRef(false); const ctx = (note: string | null) => { const st = get(); return { ...context(st), proofs: note ? [{ text: note, ago: 0, wd: 0 }] : [], dure: dure.current || st.proofs.some((p) => p.day === today() && p.hard) } }
   const play = (note: string | null) => { const st = get(); const prev = (st.season.picks[n - 1] ?? 0) as 0 | 1; const e = episode(ctx(note), n, prev) as Ep & Piece; ep.current = e; const amb = AMB[n]?.[prev] ?? ambFor(st) ?? 'nuit'; const s = new Show(e.lines, { lang: st.lang, own: w?.voice ? w.id : null, amb, music: st.music }); s.prepare(); show.current = s; setStep('listen') }
   if (again && !show.current) play(st0.proofs.find((p) => p.day === today() && !p.hard)?.text ?? null)
   /** La suite : l'épisode, ou, sans Pom+ ou quand elle n'en veut pas ce soir, la graine qui s'allume dans le ciel. */
@@ -45,8 +45,8 @@ export function Night({ again, only }: { again?: boolean; only?: boolean }) {
   const art = <div className="float relative h-[clamp(170px,32cqh,270px)] w-[clamp(170px,32cqh,270px)]"><span aria-hidden className="absolute -inset-10 rounded-full" style={{ background: 'radial-gradient(circle,rgba(255,216,150,.36),rgba(255,216,150,0) 66%)' }} /><Art k={ep.current?.obj ?? 'box'} className="pop relative h-full w-full drop-shadow-[0_18px_26px_rgba(6,4,30,.55)]" /></div>
   const e = ep.current; const title = n < 7 ? t.home.ep(n + 1, e?.title ?? '') : context(st0).soft ? t.home.epSoft : t.home.epFree
   if (step === 'sos') return <Sos onBack={() => setStep('proof')} />
-  if (step === 'lourd') return <Lourd onBack={() => setStep('proof')} onGo={() => { setTxt(''); suite(null, court.current) }} />
-  if (step === 'dur') { const f = harsh(txt, get().lang)?.fact ?? ''; return <Dur fact={f} onFact={() => suite(prove(f, 'note'), court.current)} onMine={() => suite(prove(clean(txt), 'note', true), court.current)} onNone={() => suite(null, court.current)} /> }
+  if (step === 'lourd') return <Lourd onBack={() => setStep('proof')} onGo={() => { setTxt(''); dure.current = true; suite(null, court.current) }} />
+  if (step === 'dur') { const f = harsh(txt, get().lang)?.fact ?? ''; return <Dur fact={f} onFact={() => suite(prove(f, 'note'), court.current)} onMine={() => suite(prove(clean(txt), 'note', true), court.current)} onNone={() => { dure.current = true; suite(null, court.current) }} /> }
   if (step === 'proof') return <ProofOf only={only} txt={txt} setTxt={setTxt} onGo={go} onClose={() => nav.flow(null)} />
   if (step === 'listen') return <Listen show={show.current!} label={title} art={art} own={!!w?.voice} voiced={voiced(get())} saut={{ to: e?.from ?? 0, label: t.night.skip }} onExit={() => nav.flow(null)} onEnd={() => { if (e?.choice && on(get(), 'cliff') && !again) setStep('choice'); else after(null) }} />
   if (step === 'choice') return <Choice art={art} c={e!.choice!} onPick={(k) => { if (k != null) { buzz('light'); chime([587.33, 739.99]) } after(k) }} />
@@ -54,7 +54,7 @@ export function Night({ again, only }: { again?: boolean; only?: boolean }) {
 }
 function ProofOf({ only, txt, setTxt, onGo, onClose }: { only?: boolean; txt: string; setTxt: (s: string) => void; onGo: (s: string | null, vite?: boolean) => void; onClose: () => void }) {
   const t = useT(); const h = useFocusTitle<HTMLHeadingElement>(); const corps = useRef<HTMLDivElement>(null), champ = useRef<HTMLTextAreaElement>(null); useFondu(corps); usePousse(champ, txt); const st = useStore((s) => s); const d = dayOf(st); const day = st.proofs.filter((p) => p.day === today() && p.kind !== 'start' && !p.hard); const sug = [...(d.step && !d.done ? [t.night.step(mine(d.step.text, st.lang))] : []), ...day.map((p) => clean(p.text)), ...(d.seen?.length && d.sign ? [t.night.sign(d.sign.key ? t.sign[d.sign.key] : (d.sign.text ?? ''), d.seen.length)] : []), ...t.night.ideas].filter((x, i, a) => a.indexOf(x) === i).slice(0, 5)
-  const ok = clean(txt).length > 1; /* petit écran ou grands caractères : la place va aux mots */ const boite = useRef((document.querySelector('.app')?.clientHeight ?? 800) / (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dt')) || 1) > 640).current
+  const ok = clean(txt).length > 1; /* petit écran ou grands caractères : la place va aux mots */ const boite = useRef((document.querySelector('.app')?.clientHeight ?? 800) / taille() > 640).current
   return <div className="nuit absolute inset-0 flex flex-col" role="dialog" aria-modal="true" aria-label={t.night.t}>
     <header className="pointer-events-none relative z-10 shrink-0 px-5" style={{ paddingTop: 'calc(var(--st) + 10px)' }}><Round glass className="pointer-events-auto" label={t.close} onClick={onClose}><X size={19} /></Round></header>
     {/* le défilement remonte sous l'en-tête : la boîte flotte sans être coupée */}

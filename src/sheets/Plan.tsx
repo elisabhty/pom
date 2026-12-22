@@ -18,9 +18,9 @@ function Clins() {
   const grid = (l: (Sign | Hear)[]) => <div className="-mx-2 grid grid-cols-4 gap-x-0.5 gap-y-3 pt-1">{l.map((k) => { const on = d.sign?.key === k; return <button key={k} type="button" aria-pressed={on} onClick={tap(() => pick(k), 'light')} className="press flex min-w-0 flex-col items-center gap-1 text-center"><span className="relative grid aspect-square w-[76%] place-items-center">{on && <span aria-hidden className="absolute -inset-1.5 rounded-full" style={{ background: 'radial-gradient(closest-side,rgba(255,200,90,.85),rgba(255,206,110,.2) 70%,transparent)' }} />}<SignIcon k={k} size={76} className="relative h-full w-full drop-shadow-[0_6px_8px_rgba(50,30,90,.22)]" />{on && <span className="absolute right-0 bottom-0 grid h-6 w-6 place-items-center rounded-full bg-ink text-ground"><Check size={13} /></span>}</span><span className={`px-0.5 text-[.75rem] leading-[1.12] text-balance ${on ? 'font-extrabold' : 'text-ink2'}`}>{nb(t.sign[k])}</span></button> })}</div>
   const H = ({ children }: { children: string }) => <h3 className="mt-7 mb-3 text-[1rem] text-ink2 first:mt-1">{children}</h3>
   return <Sheet title={t.plan.sign} sub={t.plan.signSub} onClose={nav.close} tall foot={clean(own).length > 2 && clean(own) !== d.sign?.text ? <Btn className="pop" onClick={() => { patchDay({ sign: { text: clean(own) }, seen: undefined }); nav.close() }}>{t.save}</Btn> : <Btn kind="soft" onClick={none}>{t.plan.noSign}</Btn>}>
+    <div className="mb-6 flex items-center gap-3 text-[1rem] leading-snug"><span className="flex-1">{t.plan.onlyHear}</span><Switch on={hear} set={(v) => set({ hear: v })} label={t.plan.onlyHear} /></div>
     <H>{t.plan.hear}</H>{grid(HEARS)}
     {!hear && <><H>{t.plan.see}</H>{grid([...SIGNS.filter((x) => x !== 'watch'), 'watch'])}</>}
-    <div className="mt-7 flex items-center gap-3 text-[1rem] leading-snug"><span className="flex-1">{t.plan.onlyHear}</span><Switch on={hear} set={(v) => set({ hear: v })} label={t.plan.onlyHear} /></div>
     <H>{t.plan.ownSign}</H><Champ big={false} rows={1} max={80} value={own} onChange={setOwn} placeholder={t.plan.signPh} label={t.plan.ownSign} />
   </Sheet>
 }

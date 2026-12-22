@@ -15,7 +15,7 @@ import { chime, pop } from '../lib/sfx'
 import { reduced } from '../ui/Pom'
 import { stage, useFit, useStage } from '../ui/stage'
 import { useSpot } from '../ui/World'
-import { Art, base, Btn, Foot, Fuite, LIT, nb, Round, Say, Sous, SignIcon, tap, useDate, useFocusTitle, useNav, useT } from '../ui/kit'
+import { Art, base, Btn, Foot, Fuite, LIT, nb, Round, Say, Sous, SignIcon, taille, tap, useDate, useFocusTitle, useNav, useT } from '../ui/kit'
 import { Chev, Eye, Pen, X } from '../ui/Icons'
 import { QUAND } from '../sheets/Plan'
 import { quand } from '../screens/Home'
@@ -36,14 +36,14 @@ export function Minute({ light, short }: { light: boolean; short?: boolean }) {
   if (step === 'bref') return <Bref onClose={quit} onOk={() => { patchDay({ blown: true }); water(); nav.flow(null) }} />
   if (step === 'bet') return <Bet light={light} onClose={quit} onDone={() => setStep('listen')} onPick={() => prep()} />
   if (step === 'listen') return <Stage v="listen"><Listen show={prep()} label={t.lever[L]} why={why} photo={photo} grow={[0.5, 1]} own={!!w?.voice} voiced={voiced(get())} onExit={quit} onSkip={() => { heard(show.current!.progress); show.current!.stop(false); setStep('blow') }} onEnd={() => { heard(1); setStep('blow') }} /></Stage>
-  if (step === 'blow') return <Blow text={w?.text ?? ''} light={light} onDone={() => { show.current?.stop(); if (d.sign || d.step) setStep('plan'); else finish() }} />
+  if (step === 'blow') return <Blow text={w?.text ?? ''} light={light} onDone={() => { show.current?.stop(); /* la minute compte dès le souffle, même si on ferme avant « C'est parti » */ patchDay({ blown: true }); water(); if (d.sign || d.step) setStep('plan'); else finish() }} />
   if (step === 'plan') return <Plan onGo={finish} light={light} />
   return <Back p={back!} light={light} onOk={end} />
 }
 /** La version à lire : le vœu, l'image du jour, le pas, un geste. Sans son, sur fond sombre : vingt secondes dans le bus ou entre deux clientes. */
 function Bref({ onClose, onOk }: { onClose: () => void; onOk: () => void }) {
   const t = useT(), nav = useNav(); const h = useFocusTitle<HTMLHeadingElement>(); useEffect(() => { const st = get(); if (!dayOf(st).step && !dayOf(st).sign) firstPlan(false); /* le ciel de l'heure qu'il est, assombri : on lit bien, et le matin reste le matin */ stage({ view: 'night', night: false, dim: 0.62 }); return () => stage({ dim: 0 }) }, [])
-  const st = useStore((s) => s), d = dayOf(st), w = mainWish(st), soft = softOf(topicFor(w, st)); const image = useRef(bref(context(st))).current; const q = st.when ? (st.when.k === 'own' ? clean(st.when.text ?? '') : t.bref.w[st.when.k]) : ''; const l = (i: number) => ({ animationDelay: `${0.35 + i * 0.8}s` })
+  const st = useStore((s) => s), d = dayOf(st), w = mainWish(st), soft = softOf(topicFor(w, st)); const image = useRef(bref(context(st))).current; const q = st.when ? (st.when.k === 'own' ? clean(st.when.text ?? '') : t.bref.w[st.when.k]) : ''; const l = (i: number) => ({ animationDelay: `${0.35 + i * 0.55}s` })
   return <div className="nuit absolute inset-0 flex flex-col" role="dialog" aria-modal="true" aria-label={t.home.short}>
     <header className="relative z-10 shrink-0 px-5" style={{ paddingTop: 'calc(var(--st) + 10px)' }}><Round glass label={t.close} onClick={onClose}><X size={19} /></Round></header>
     <div className="scroll flex min-h-0 flex-1 flex-col px-7"><div className="my-auto py-6 text-center"><h1 ref={h} tabIndex={-1} className="sr-only">{t.home.short}</h1>
@@ -52,7 +52,7 @@ function Bref({ onClose, onOk }: { onClose: () => void; onOk: () => void }) {
       <p className="dire rise mt-7 !text-[clamp(1.4rem,6.4cqw,1.8rem)] !leading-[1.2]" style={l(1)}>{image.lines.map((x) => <span key={x} className="block">{nb(x)}</span>)}</p>
       <p className="rise mt-7 text-[1.1875rem] leading-[1.4] opacity-90" style={l(2)}>{soft ? t.bref.air : t.bref.body}</p>
       {d.step && <p className="rise mt-7 text-[1.1875rem] leading-[1.35] font-extrabold" style={l(3)}>{nb(t.bref.step(q, clean(d.step.text)))}</p>}</div></div>
-    <footer className="rise shrink-0 px-6 pt-2" style={{ paddingBottom: 'calc(max(var(--sb), 14px) + 12px)', animationDelay: '.6s' }}><Btn onClick={() => { hear(image.used); onOk() }}>{t.bref.keep}</Btn>{d.step && <Btn kind="plain" className="mt-1" onClick={() => nav.open({ k: 'pick', what: 'step' })}>{t.change}</Btn>}</footer>
+    <footer className="rise shrink-0 px-6 pt-2" style={{ paddingBottom: 'calc(max(var(--sb), 14px) + 12px)', /* les boutons arrivent après le pas : on sait ce qu'on garde */ animationDelay: '2.2s' }}><Btn onClick={() => { hear(image.used); onOk() }}>{t.bref.keep}</Btn>{d.step && <Btn kind="plain" className="mt-1" onClick={() => nav.open({ k: 'pick', what: 'step' })}>{t.change}</Btn>}</footer>
   </div>
 }
 function Stage({ v, children }: { v: 'listen'; children: React.ReactNode }) { useEffect(() => { stage({ view: v, gone: 0, dim: 0.46, follow: false }); return () => stage({ breath: null, dim: 0 }) }, [v]); return <>{children}</> }
@@ -88,7 +88,7 @@ function Plan({ onGo, light }: { onGo: () => void; light: boolean }) {
       {d.step && <div className="px-3 pt-2"><button type="button" onClick={tap(() => nav.open({ k: 'pick', what: 'step' }))} className="press flex w-full items-start gap-3 text-left"><span className={`min-w-0 flex-1 ${d.step.own ? 'mots text-[1.5625rem] leading-[1.14]' : 'text-[1.375rem] leading-[1.18] font-extrabold tracking-[-.02em] first-letter:uppercase'}`}>{nb(d.step.text)}</span><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink/7"><Pen size={18} /><span className="sr-only">{t.change}</span></span></button>
         {demande ? <div className="mt-3.5"><p className="mb-2 text-[.9375rem] opacity-75">{t.when.t}</p><div role="group" aria-label={t.when.t} className="puces">{QUAND.map((k) => { const me = st.when?.k === k; return <button key={k} type="button" aria-pressed={me} onClick={tap(() => (k === 'own' ? nav.open({ k: 'when' }) : set({ when: { k } })), 'light')} className={`${pilule} ${me ? '' : 'bg-ink/7'}`} style={me ? LIT : undefined}>{k === 'own' && st.when?.k === 'own' ? quand(t, st.when) : t.when[k]}</button> })}</div></div>
           : <button type="button" onClick={tap(() => nav.open({ k: 'when' }))} className={`${pilule} mt-3 -ml-1 bg-ink/7`}>{st.when ? quand(t, st.when) : t.when.t}<Chev size={14} className="mt-px rotate-90 opacity-70" /></button>}</div>}
-      {d.sign && <button type="button" onClick={tap(() => nav.open({ k: 'pick', what: 'sign' }))} className={`press flex w-full items-center gap-2.5 rounded-[24px] bg-ink/[.055] py-1.5 pr-3.5 pl-1.5 text-left ${d.step ? 'mt-3.5' : ''}`}><span className="grid h-12 w-12 shrink-0 place-items-center">{d.sign.key ? <SignIcon k={d.sign.key} size={44} className="drop-shadow-[0_4px_5px_rgba(40,24,80,.24)]" /> : <Eye size={24} />}</span><span className="min-w-0 flex-1"><span className="block text-[.9375rem] leading-[1.22] font-semibold">{nb(t.home.wink(d.sign.key ? t.sign[d.sign.key] : clean(d.sign.text ?? '')))}</span><span className="block text-[.8125rem] leading-[1.25] opacity-75">{t.home.winkSub}</span></span><Chev size={16} className="shrink-0 opacity-45" /><span className="sr-only">{t.change}</span></button>}
+      {d.sign && !(d.step && demande && taille() > 1.2) && <button type="button" onClick={tap(() => nav.open({ k: 'pick', what: 'sign' }))} className={`press flex w-full items-center gap-2.5 rounded-[24px] bg-ink/[.055] py-1.5 pr-3.5 pl-1.5 text-left ${d.step ? 'mt-3.5' : ''}`}><span className="grid h-12 w-12 shrink-0 place-items-center">{d.sign.key ? <SignIcon k={d.sign.key} size={44} className="drop-shadow-[0_4px_5px_rgba(40,24,80,.24)]" /> : <Eye size={24} />}</span><span className="min-w-0 flex-1"><span className="block text-[.9375rem] leading-[1.22] font-semibold">{nb(t.home.wink(d.sign.key ? t.sign[d.sign.key] : clean(d.sign.text ?? '')))}</span><span className="block text-[.8125rem] leading-[1.25] opacity-75">{t.home.winkSub}</span></span><Chev size={16} className="shrink-0 opacity-45" /><span className="sr-only">{t.change}</span></button>}
       </div><Btn className="mt-3 shrink-0" onClick={go}>{t.plan.go}</Btn></div></Foot></div>
 }
 function Back({ p, onOk }: { p: Proof; onOk: () => void; light: boolean }) {
