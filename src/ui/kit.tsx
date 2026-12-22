@@ -1,27 +1,30 @@
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import type { Ask } from '../brain/brain'
+import type { WorldHandle } from './World'
 import { DICT } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { buzz } from '../lib/native'
 import { pop } from '../lib/sfx'
-import type { Theme } from '../data/content'
+import type { Sign, Theme } from '../story/types'
 import { X } from './Icons'
 
 export const base = import.meta.env.BASE_URL
 export const useT = () => DICT[useStore((s) => s.lang)]
 export const useLocale = () => (useStore((s) => s.lang) === 'fr' ? 'fr-FR' : 'en-US')
-export type Over = { k: 'blow'; wish?: { text: string; theme: Theme } } | { k: 'player'; theme?: Theme; story?: string } | { k: 'wish'; id: string } | { k: 'newWish' } | { k: 'entry' } | { k: 'story' } | { k: 'settings' } | { k: 'plus' } | { k: 'share'; what: 'wish' | 'phrase'; id?: string } | { k: 'arrived'; id: string } | { k: 'done' }
-type Nav = { open: (o: Over) => void; swap: (o: Over) => void; close: () => void; tab: (t: Tab) => void; toast: (msg: string, undo?: () => void) => void }
-export type Tab = 'today' | 'meadow' | 'moments' | 'journal'
+export type Tab = 'terre' | 'pom' | 'ciel'
+export type Over = { k: 'wish'; id: string } | { k: 'newWish' } | { k: 'arrived'; id: string } | { k: 'proof'; q?: string } | { k: 'read'; id: string } | { k: 'book' } | { k: 'fear'; text?: string } | { k: 'cloud'; id: string } | { k: 'ask'; ask: Ask; then?: boolean } | { k: 'pick'; what: 'sign' | 'step' } | { k: 'you' } | { k: 'pom' } | { k: 'settings' } | { k: 'plus' } | { k: 'share'; what: 'wish' | 'lock'; id?: string } | { k: 'record' }
+export type Flow = { k: 'minute' } | { k: 'night'; again?: boolean } | { k: 'doubt' } | { k: 'ring' } | { k: 'seen' } | { k: 'did' } | { k: 'plant'; text: string; theme: Theme }
+type Nav = { open: (o: Over) => void; swap: (o: Over) => void; close: () => void; tab: (t: Tab) => void; flow: (f: Flow | null) => void; toast: (msg: string, undo?: () => void) => void; world: RefObject<WorldHandle | null> }
 export const NavCtx = createContext<Nav>(null!)
 export const useNav = () => useContext(NavCtx)
 /** Un toucher : petite vibration, petit son si demandé, puis l'action. */
 export const tap = (f: () => void, h: Parameters<typeof buzz>[0] = 'tap', snd = false) => () => { buzz(h); if (snd) pop(); f() }
 
-export function Btn({ children, onClick, kind = 'sun', disabled, className = '', label }: { children: ReactNode; onClick: () => void; kind?: 'sun' | 'soft' | 'plain'; disabled?: boolean; className?: string; label?: string }) {
+export function Btn({ children, onClick, kind = 'sun', disabled, className = '', label }: { children: ReactNode; onClick: () => void; kind?: 'sun' | 'soft' | 'plain' | 'glass'; disabled?: boolean; className?: string; label?: string }) {
   return <button type="button" disabled={disabled} aria-label={label} onClick={tap(onClick, 'light')} className={`btn btn-${kind} press ${className}`}>{children}</button>
 }
-export function Round({ children, onClick, label, glass, className = '', size = 44 }: { children: ReactNode; onClick: () => void; label: string; glass?: boolean; className?: string; size?: number }) {
-  return <button type="button" aria-label={label} onClick={tap(onClick)} style={{ width: size, height: size }} className={`press grid shrink-0 place-items-center rounded-full ${glass ? 'glass' : 'bg-fill'} ${className}`}>{children}</button>
+export function Round({ children, onClick, label, glass, className = '', size = 44, style }: { children: ReactNode; onClick: () => void; label: string; glass?: boolean; className?: string; size?: number; style?: CSSProperties }) {
+  return <button type="button" aria-label={label} onClick={tap(onClick)} style={{ width: size, height: size, ...style }} className={`press grid shrink-0 place-items-center rounded-full ${glass ? 'glass' : 'bg-fill'} ${className}`}>{children}</button>
 }
 /** Le focus va au titre quand l'écran s'ouvre, puis revient au bouton d'origine. */
 export function useFocusTitle<T extends HTMLElement>(dep?: unknown) {
@@ -60,5 +63,16 @@ export function useKeyboard() {
 }
 export const TINT: Record<Theme, [string, string]> = { work: ['#f7dcbc', '#eebd8d'], love: ['#ffdcd5', '#ffb3a6'], money: ['#fff0bd', '#ffd668'], self: ['#def0d6', '#a9d3a0'], home: ['#fbead0', '#f0c890'], travel: ['#dbe8ff', '#a6c4f8'] }
 export const ThemeIcon = ({ th, size = 48, className = '' }: { th: Theme; size?: number; className?: string }) => <img src={`${base}art/th-${th}.webp`} alt="" width={size} height={size} draggable={false} className={className} />
-export const Pose = ({ n, className = '', alt = '' }: { n: 'calm' | 'wave' | 'joy' | 'listen' | 'write' | 'sleep'; className?: string; alt?: string }) => <img src={`${base}pom/${n}.webp`} alt={alt} draggable={false} className={className} />
-export const Plant = ({ stage, chip, className = '' }: { stage: number; chip?: boolean; className?: string }) => <img src={`${base}art/${chip ? 'chip' : 'plant'}${stage}.webp`} alt="" draggable={false} className={className} />
+export const SignIcon = ({ k, size = 64, className = '' }: { k: Sign; size?: number; className?: string }) => <img src={`${base}art/s-${k}.webp`} alt="" width={size} height={size} draggable={false} className={className} />
+export const Art = ({ k, className = '' }: { k: string; className?: string }) => <img src={`${base}art/e-${k}.webp`} alt="" draggable={false} className={className} />
+export const Pose = ({ n, className = '', alt = '' }: { n: 'calm' | 'wave' | 'joy'; className?: string; alt?: string }) => <img src={`${base}pom/${n}.webp`} alt={alt} draggable={false} className={className} />
+export const Plant = ({ stage, className = '' }: { stage: number; className?: string }) => <img src={`${base}art/plant${stage}.webp`} alt="" draggable={false} className={className} />
+
+/** Un choix à toucher, une ligne ou plusieurs. */
+export function Chip({ on, children, onClick, className = '' }: { on?: boolean; children: ReactNode; onClick: () => void; className?: string }) { return <button type="button" aria-pressed={on} onClick={tap(onClick, 'light')} className={`press min-h-11 rounded-full px-4 py-2 text-left text-[1rem] leading-tight font-bold ${className}`} style={{ background: on ? '#ffc531' : 'var(--card)', color: on ? '#3a2300' : 'var(--ink)', boxShadow: on ? 'none' : 'var(--shadow)' }}>{children}</button> }
+/** Les dates en toutes lettres, avec l'article en français : « le 3 décembre ». */
+export const useDate = () => { const loc = useLocale(), fr = loc === 'fr-FR'; return (k: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }) => { const [y, m, d] = k.split('-').map(Number); const x = new Date(y, m - 1, d).toLocaleDateString(loc, o); return fr ? `le ${x}` : `on ${x}` } }
+/** « garde-le » ne se coupe pas au trait d'union. */
+/** 60 % en français, 60% en anglais. */
+export const usePct = () => { const l = useLocale(); return (n: number) => new Intl.NumberFormat(l, { style: 'percent' }).format(n / 100) }
+export const nb = (s: string) => s.replace(/-(?=(le|la|les|toi|moi|nous|vous|ce|tu|il|elle|là|ci|un)\b)/g, '\u2011').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')

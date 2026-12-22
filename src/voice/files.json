@@ -1,0 +1,95 @@
+{
+ "rev": "6b4b63629eade4a8fe97304421305ebe1d3e0deb",
+ "fr": {
+  "dir": "french",
+  "voice": "estelle",
+  "files": [
+   [
+    "bundle.json",
+    1423,
+    "90fb436e8362c82d6b4c1ae6a5ec9882d86140932170a28cb4045ea5bda11b34"
+   ],
+   [
+    "tokenizer.json",
+    91605,
+    "39a8db2252a46ffcdca6867cf6d284066ffcd063c46e9d1a2e4e4445309414f0"
+   ],
+   [
+    "mimi_init.bin",
+    2157988,
+    "d8e6e57a0a6b306bcc53bc15ba26a27fdaa0f5e715c7d29a3077f0337d187b8f"
+   ],
+   [
+    "voices/estelle.bin",
+    3784724,
+    "cc7bd53d6e39d0e18c64a8b0ca463af8c6d6669f98158f3839677ea73a1640ec"
+   ],
+   [
+    "text_conditioner.onnx",
+    4097582,
+    "102c12074a42a9919dfd633a6a5fd2026af0f7e074cf8872c1e509060809d0ca"
+   ],
+   [
+    "flow_lm_flow.onnx",
+    10059573,
+    "c209bb9d0d0a2ebb39356f0ce6a5c819970946d4699b11aa4e008c551c456a3f"
+   ],
+   [
+    "mimi_decoder.onnx",
+    22727703,
+    "8f89984372727479b88b89578edfab374ff9eb4adb0f543b17be54bcd42eb651"
+   ],
+   [
+    "flow_lm_main.onnx",
+    76528630,
+    "2ae9f207d8cfabbd35825a0b87de73fa3f1db9f28af1f7e172deb6e863737c66"
+   ]
+  ]
+ },
+ "en": {
+  "dir": "english",
+  "voice": "jane",
+  "files": [
+   [
+    "bundle.json",
+    1237,
+    "e1ec0b5a8be11e2b127b7f12eedba10001260addd56f46e31b63731f1226652f"
+   ],
+   [
+    "tokenizer.json",
+    90349,
+    "37a055b0e6d5247dff00ddf91bcb808481431bc59ec72d1dd0f05e2271b96843"
+   ],
+   [
+    "mimi_init.bin",
+    2157988,
+    "d8e6e57a0a6b306bcc53bc15ba26a27fdaa0f5e715c7d29a3077f0337d187b8f"
+   ],
+   [
+    "voices/jane.bin",
+    3686420,
+    "a41207bd95eddf50ff20bc7394903ad7fec92ce72077559f74ce9aa77e3929e5"
+   ],
+   [
+    "text_conditioner.onnx",
+    4097581,
+    "b924847babead837bdc9f04831341b38fba6ba028ffc3d465176260ec488f3c6"
+   ],
+   [
+    "flow_lm_flow.onnx",
+    10059573,
+    "6e0b318c55c16ec5e7425f63a67ea439c3891e2d94df04c25e4dd5f07d545e75"
+   ],
+   [
+    "mimi_decoder.onnx",
+    22727703,
+    "402c9f647cdf33ce995a0e7cc8e98d7a971a01835b539418701dca9dc8465e16"
+   ],
+   [
+    "flow_lm_main.onnx",
+    76528630,
+    "cbad0af944d0207ab0ef3dfbc34f4f1545bae85947fd8b5fa1af8bdc8b5b2d62"
+   ]
+  ]
+ }
+}

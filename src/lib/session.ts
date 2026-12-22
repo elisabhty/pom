@@ -1,0 +1,2 @@
+/** Sur iPhone, la session audio décide : « playback » joue même en mode silencieux, mais interdit le micro. On change donc de mode avant d'écouter le souffle. */
+export function session(type: 'auto' | 'playback' | 'play-and-record') { try { const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (s && s.type !== type) s.type = type } catch { /* pas sur ce navigateur */ } }

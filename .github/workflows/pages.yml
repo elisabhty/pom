@@ -18,6 +18,12 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
+      # le modèle de voix (environ 230 Mo pour les deux langues) est servi par le site lui-même
+      - uses: actions/cache@v4
+        with:
+          path: voix
+          key: voix-${{ hashFiles('src/voice/files.json') }}
+      - run: node scripts/voix/telecharge.mjs voix && cp -r voix dist/voix
       - run: touch dist/.nojekyll
       - uses: peaceiris/actions-gh-pages@v4
         with:

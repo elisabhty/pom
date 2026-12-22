@@ -1,13 +1,13 @@
 {
   "name": "pom",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "npm run test && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.mjs",
     "ios": "vite build && npx cap sync ios && npx cap open ios"
   },
   "dependencies": {
@@ -23,6 +23,7 @@
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@revenuecat/purchases-capacitor": "^15.4.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
