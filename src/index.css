@@ -2,81 +2,125 @@
 @theme {
   --spacing: 4px; /* seul le texte grandit avec le réglage d'iOS, pas les marges */
   --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3); --color-ground: var(--ground); --color-card: var(--card); --color-line: var(--line); --color-fill: var(--fill);
-  --color-sun: #ffc531; --color-sunink: #3a2300; --color-leaf: var(--leaf); --color-leafsoft: var(--leafsoft); --color-blush: var(--blush); --color-sky: #b9cdf5; --color-night: #17183a;
-  --font-round: ui-rounded, 'SF Pro Rounded', 'Nunito Variable', system-ui, sans-serif;
-  --font-story: ui-serif, 'New York', 'Newsreader Variable', Georgia, serif;
+  --color-sun: #ffc44d; --color-sunink: #3a2300; --color-leaf: var(--leaf); --color-leafsoft: var(--leafsoft); --color-blush: var(--blush); --color-night: #14143a;
+  /* la police d'Apple partout, sans gras ; la voix de Pom et les vœux dans une seule famille à empattements */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
+  --font-story: 'Newsreader Variable', ui-serif, 'New York', Georgia, serif;
+  --font-weight-medium: 480; --font-weight-semibold: 510; --font-weight-bold: 510; --font-weight-extrabold: 590; --font-weight-black: 620;
 }
+@property --vu { syntax: '<number>'; inherits: true; initial-value: 1 }
 :root {
-  color-scheme: light; --ink: #2b1d3f; --ink2: #5d5172; --ink3: #746a86; --ground: #f1f3fb; --card: #ffffff; --line: rgba(43, 29, 63, .1); --fill: rgba(70, 66, 130, .08); --leaf: #3f7a45; --leafsoft: #dff0dc; --blush: #d2553a;
-  --glass: rgba(255, 255, 255, .8); --bar: rgba(255, 255, 255, .93); --glassline: rgba(255, 255, 255, .7); --shadow: 0 1px 2px rgba(40, 30, 80, .05), 0 8px 24px -10px rgba(40, 30, 80, .16); --spring: cubic-bezier(.32, 1.28, .5, 1); --out: cubic-bezier(.22, .8, .28, 1);
+  color-scheme: light; --ink: #261a3b; --ink2: #594d70; --ink3: #776c8d; --ground: #f3effa; --card: rgba(255, 255, 255, .74); --line: rgba(38, 26, 59, .09); --fill: rgba(62, 44, 110, .07); --leaf: #3f7a45; --leafsoft: #dff0dc; --blush: #c24a35;
+  --wash: linear-gradient(180deg, #e6ecff 0%, #f2ecfc 34%, #fdf1e8 100%); --washend: #fdf1e8; --rim: rgba(255, 255, 255, .7);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, .44), rgba(255, 255, 255, .24)); --edge: rgba(255, 255, 255, .95), rgba(255, 255, 255, .22) 32%, rgba(255, 255, 255, .1) 62%, rgba(255, 255, 255, .7); --lift: 0 12px 30px -14px rgba(44, 28, 96, .42);
+  --shadow: 0 1px 1px rgba(60, 40, 110, .03), 0 14px 30px -20px rgba(60, 40, 110, .3); --spring: cubic-bezier(.3, 1.35, .45, 1); --out: cubic-bezier(.2, .8, .2, 1);
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --kb: 0px;
 }
-:root[data-dark='1'] { color-scheme: dark; --ink: #f4f1ff; --ink2: #bdb6d6; --ink3: #a39cc0; --ground: #131430; --card: #20224a; --line: rgba(230, 225, 255, .13); --fill: rgba(200, 200, 255, .13); --leaf: #9ed69b; --leafsoft: #27443a; --blush: #ff9d80; --glass: rgba(38, 40, 84, .82); --bar: rgba(32, 34, 74, .94); --glassline: rgba(255, 255, 255, .14); --shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 10px 26px -10px rgba(0, 0, 0, .5) }
-@media (prefers-contrast: more) { :root { --ink2: #3d3154; --ink3: #4a3f60; --line: rgba(43, 29, 63, .35) } :root[data-dark='1'] { --ink2: #e2ddf5; --ink3: #d5cfec; --line: rgba(230, 225, 255, .4) } }
+:root[data-dark='1'] { color-scheme: dark; --ink: #f7f2ff; --ink2: #c3bad9; --ink3: #a79dc2; --ground: #17163a; --card: rgba(255, 255, 255, .075); --line: rgba(230, 225, 255, .12); --fill: rgba(214, 206, 255, .11); --leaf: #9ed69b; --leafsoft: #27443a; --blush: #ff9d80; --wash: linear-gradient(180deg, #14153a 0%, #1b1945 45%, #2b1d47 100%); --washend: #2b1d47; --rim: rgba(255, 255, 255, .16); --shadow: none }
+/* Le décor est de nuit : le verre et l'encre s'inversent, quel que soit le réglage du téléphone */
+.nuit { --fill: rgba(255, 255, 255, .13); --line: rgba(255, 255, 255, .16); --bulle: rgba(38, 20, 88, .62); --glass: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .1)); --edge: rgba(255, 255, 255, .6), rgba(255, 255, 255, .1) 34%, rgba(255, 255, 255, .05) 62%, rgba(255, 255, 255, .34); --lift: 0 14px 32px -14px rgba(4, 2, 24, .7); color: #fff6ea }
+.jour { --fill: rgba(62, 44, 110, .07); --line: rgba(38, 26, 59, .09); --bulle: rgba(255, 255, 255, .5); --ink: #261a3b; --ink2: #51456a; --ink3: #6f6485; color: #261a3b }
+@media (prefers-contrast: more) { :root { --ink2: #3a2f4f; --ink3: #463b5c; --line: rgba(38, 26, 59, .35) } :root[data-dark='1'] { --ink2: #e6e0f6; --ink3: #d9d2ee; --line: rgba(230, 225, 255, .4) } }
 @layer base {
-html { font-family: var(--font-round); -webkit-text-size-adjust: 100%; background: var(--ground); font-size: calc(16px * var(--dt, 1)) }
+html { font-family: var(--font-ui); -webkit-text-size-adjust: 100%; background: #a9c0f5; font-size: calc(16px * var(--dt, 1)) }
 html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none }
 p { text-wrap: pretty }
-body { margin: 0; font-weight: 500; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent }
+body { margin: 0; font-weight: 400; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent }
 button { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
-button:focus-visible, [tabindex]:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, #5a7bf0 80%, transparent); outline-offset: 2px }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2.5px solid color-mix(in srgb, #5a7bf0 85%, transparent); outline-offset: 3px }
 h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none }
-input, textarea { font: inherit; color: inherit }
+input, textarea { font: inherit; color: inherit; caret-color: #f0a000 }
 textarea { resize: none }
 }
-.app { position: fixed; inset: 0; overflow: hidden; isolation: isolate }
+.app { position: fixed; inset: 0; overflow: hidden; isolation: isolate; container-type: size }
 /* Sur un grand écran, l'appli tient dans un iPhone */
-@media (min-width: 560px) and (min-height: 600px) { body { display: grid; place-items: center; background: #cfdaf6 } :root[data-dark='1'] body { background: #0d0e24 } #root { display: grid; place-items: center; width: 100% } .app { position: relative; inset: auto; width: 393px; height: min(852px, calc(100vh - 32px)); border-radius: 46px; box-shadow: 0 30px 80px -20px rgba(30, 30, 90, .45), 0 0 0 9px #14132b } }
+@media (min-width: 560px) and (min-height: 600px) { body { display: grid; place-items: center; background: #cdd8f6 } :root[data-dark='1'] body { background: #0d0e24 } #root { display: grid; place-items: center; width: 100% } .app { position: relative; inset: auto; width: 402px; height: min(874px, calc(100vh - 32px)); border-radius: 54px; box-shadow: 0 40px 90px -30px rgba(30, 30, 90, .5), 0 0 0 10px #14132b } .bord { display: none } }
+/* Un téléphone couché : Pom demande qu'on le redresse */
+.debout { display: none }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (pointer: coarse) { .debout { position: absolute; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 0 2rem; background: linear-gradient(180deg, #3f63cf, #8fb1ff) } }
 .scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none }
 .scroll::-webkit-scrollbar, .scrollx::-webkit-scrollbar { display: none }
 .scrollx { overflow-x: auto; overflow-y: visible; scrollbar-width: none; -webkit-overflow-scrolling: touch }
-.press { transition: transform .18s var(--out), opacity .18s, background-color .2s }
-.press:active { transform: scale(.965) }
-.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 0 0 .5px var(--glassline), 0 8px 28px -10px rgba(30, 25, 70, .3) }
-:root.solid .glass { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none }
-.card { background: var(--card); border-radius: 24px; box-shadow: var(--shadow) }
-.btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.375rem; padding: .7rem 1.25rem; border-radius: 999px; font-weight: 800; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.005em }
-.btn-sun { background: #ffc531; color: #3a2300; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 22px -10px rgba(222, 150, 0, .75) }
-.btn-sun:disabled { background: color-mix(in srgb, #ffc531 34%, var(--card)); color: color-mix(in srgb, #3a2300 58%, var(--card)); box-shadow: none; cursor: default }
-:root[data-dark='1'] .btn-sun:disabled { background: rgba(200, 200, 255, .16); color: rgba(244, 241, 255, .55) }
+.fondu { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, calc(1 - var(--h, 0))) calc(var(--fh, 26px) * .3), #000 var(--fh, 26px), #000 calc(100% - 26px), rgba(0, 0, 0, calc(1 - var(--b, 0)))); mask-image: linear-gradient(180deg, rgba(0, 0, 0, calc(1 - var(--h, 0))) calc(var(--fh, 26px) * .3), #000 var(--fh, 26px), #000 calc(100% - 26px), rgba(0, 0, 0, calc(1 - var(--b, 0)))) }
+.press { transition: transform .32s var(--spring), opacity .2s, background-color .2s }
+.press:active { transform: scale(.955); transition-duration: .12s }
+@layer components {
+/* Le verre : flou, couleurs du décor ravivées, et une arête de lumière qui tourne autour du bord */
+.glass { position: relative; background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(1.85) brightness(1.04); backdrop-filter: blur(16px) saturate(1.85) brightness(1.04); box-shadow: inset 0 1px 6px rgba(255, 255, 255, .22), var(--lift) }
+.glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(142deg, var(--edge)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none }
+/* Un étage qui arrive ou s'en va : chaque verre se fond lui-même. Fondre le groupe éteindrait son flou en route */
+.niveau .glass, .niveau .vu, .niveau .btn { opacity: var(--vu) } .niveau .glass .btn, .niveau .vu .glass { opacity: 1 } .niveau .press { transition: transform .32s var(--spring), background-color .2s }
+/* Le même verre, plus laiteux : pour un bouton posé sur l'herbe */
+.nacre { background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 250, 244, .62)); color: #261a3b; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3) }
+.nuit .glass { -webkit-backdrop-filter: blur(16px) saturate(1.4) brightness(1.05); backdrop-filter: blur(16px) saturate(1.4) brightness(1.05) }
+.nuit .nacre { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .12)); color: #fff6ea }
+.card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow), inset 0 0 0 .5px rgba(255, 255, 255, .5) }
+.btn { position: relative; display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 3.5rem; padding: .75rem 1.5rem; border-radius: 999px; font-weight: 590; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.012em }
 .btn-soft { background: var(--fill); color: var(--ink) }
-.btn-plain { color: var(--ink2); font-weight: 700; min-height: 2.75rem }
-.h1 { font-size: 2.05rem; line-height: 1.1; font-weight: 850; letter-spacing: -.022em; text-wrap: balance }
-.h2 { font-size: 1.625rem; line-height: 1.15; font-weight: 850; letter-spacing: -.018em; text-wrap: balance }
-.h3 { font-size: 1.1875rem; line-height: 1.25; font-weight: 800; letter-spacing: -.01em }
-.story { font-family: var(--font-story); font-weight: 500; letter-spacing: -.008em; text-wrap: balance }
-@keyframes rise { from { opacity: 0; transform: translateY(14px) } }
-@keyframes pop { from { opacity: 0; transform: scale(.86) } }
+.btn-plain { color: var(--ink2); font-weight: 510; min-height: 2.75rem }
+}
+:root.solid .glass { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none } :root.solid .nuit .glass { background: #2a2756 } :root.solid { --card: #fff } :root.solid[data-dark='1'] { --card: #24234f }
+:root[data-dark='1'] .card { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1) }
+/* L'action : de l'encre le jour, de la crème la nuit. Jamais plus d'une par écran */
+.btn-sun { background: linear-gradient(180deg, #3d2a5c, #261639); color: #fff8ee; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -8px 16px -10px rgba(160, 120, 255, .35), 0 16px 30px -16px rgba(38, 22, 62, .75) }
+.nuit .btn-sun, :root[data-dark='1'] .dedans .btn-sun { background: linear-gradient(180deg, #fffaf1, #ffeed4); color: #2a1a40; box-shadow: inset 0 1px 0 #fff, 0 16px 34px -16px rgba(255, 214, 140, .6) }
+.btn-sun:disabled { background: rgba(255, 255, 255, .5); color: rgba(38, 26, 59, .45); box-shadow: none; cursor: default }
+.nuit .btn-sun:disabled, :root[data-dark='1'] .dedans .btn-sun:disabled { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .5); box-shadow: none }
+.nuit .btn-plain { color: rgba(255, 246, 234, .82) }
+/* Titres : une voix, pas des étiquettes */
+.h1, .h2, .dire { font-family: var(--font-story); font-weight: 380; font-variation-settings: 'opsz' 72; text-wrap: balance }
+.h1 { font-size: clamp(2.05rem, 9.9cqw, 2.9rem); line-height: 1.03; letter-spacing: -.03em }
+.h2 { font-size: 1.9375rem; line-height: 1.07; letter-spacing: -.026em }
+.h3 { font-size: 1.0625rem; line-height: 1.3; font-weight: 590; letter-spacing: -.012em }
+.dire { font-size: clamp(1.8rem, 8.3cqw, 2.4rem); line-height: 1.08; letter-spacing: -.026em }
+.story { font-family: var(--font-story); font-weight: 400; letter-spacing: -.014em; text-wrap: balance }
+/* Un champ de saisie : du papier clair, un filet, et le curseur doré */
+.champ { background: rgba(255, 255, 255, .62); border-radius: 30px; padding: 1.05rem 1.35rem 1.15rem; box-shadow: inset 0 0 0 1px rgba(38, 26, 59, .07); transition: box-shadow .3s, background-color .3s }
+.champ:focus { outline: none; background: rgba(255, 255, 255, .86); box-shadow: inset 0 0 0 1.5px rgba(240, 160, 0, .55), 0 14px 34px -20px rgba(240, 160, 0, .7) }
+.champ::placeholder { color: var(--ink3); opacity: .85 }
+:root[data-dark='1'] .champ { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) } :root[data-dark='1'] .champ:focus { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1.5px rgba(255, 196, 77, .6) }
+/* Les mots de la personne sont toujours en italique */
+.mots { font-family: var(--font-story); font-style: italic; font-weight: 380; letter-spacing: -.018em; text-wrap: balance }
+.halo { text-shadow: 0 0 26px rgba(255, 255, 255, .6) } .nuit .halo, .nuit.halo { text-shadow: 0 1px 24px rgba(10, 6, 40, .55) }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) } }
+@keyframes barre { from { transform: translateY(150px) } }
+@keyframes monte { to { opacity: 0; transform: translateY(-14px); filter: blur(3px) } }
+@keyframes sombre { to { opacity: 0; transform: translateY(26px) scale(.97) } }
+@keyframes eveil { from { opacity: .5; transform: scale(.8) } to { transform: scale(1.15) } }
+@keyframes pop { from { opacity: 0; transform: scale(.82) } }
 @keyframes fade { from { opacity: 0 } }
-@keyframes sheet { from { transform: translateY(100%) } }
-@keyframes drift { from { transform: translateX(-3%) } to { transform: translateX(3%) } }
+@keyframes sheet { from { transform: translateY(105%) } }
+@keyframes mot { from { opacity: 0; transform: translateY(.42em) } }
 @keyframes ring { from { transform: scale(.72); opacity: .7 } to { transform: scale(1.35); opacity: 0 } }
-@keyframes growIn { from { transform: scale(.2) translateY(20%); opacity: 0 } }
-@keyframes lineIn { from { opacity: 0; transform: translateY(16px) scale(.985); filter: blur(7px) } }
+@keyframes lineIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px) } }
 @keyframes zoomIn { from { transform: scale(1.02) } to { transform: scale(1.22) } }
 @keyframes floatY { from { transform: translateY(-5px) } to { transform: translateY(6px) } }
+@keyframes flotte { 0% { transform: translate(-3px, -5px) rotate(-1.4deg) } 50% { transform: translate(4px, 3px) rotate(1deg) } 100% { transform: translate(-1px, 7px) rotate(1.6deg) } }
+@keyframes eclate { to { transform: scale(1.32); opacity: 0 } }
+@keyframes graine { 0%, 100% { opacity: .55; transform: scale(.86) } 50% { opacity: 1; transform: scale(1.08) } }
 @keyframes envIn { from { opacity: 0; transform: translateY(26px) rotate(-14deg) scale(.6) } }
 @keyframes shakeP { 0%, 62%, 100% { transform: rotate(0) } 68%, 78%, 88% { transform: rotate(-13deg) } 73%, 83%, 93% { transform: rotate(13deg) } }
 @keyframes paperIn { from { opacity: 0; transform: translateY(30px) rotate(-5deg) scale(.86) } }
 @keyframes swayP { from { transform: rotate(-1.6deg) } to { transform: rotate(1.6deg) } }
-.rise { animation: rise .55s var(--out) both }
-.pop { animation: pop .42s var(--spring) both }
-.fade { animation: fade .4s ease both }
-.bubble { position: relative; display: block; background: var(--card); color: var(--ink); border-radius: 22px; padding: .6rem 1.15rem; font-size: 1.0625rem; line-height: 1.25; font-weight: 800; text-wrap: balance; box-shadow: 0 8px 26px -12px rgba(30, 25, 70, .4) }
-.bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 0 0 4px 0; background: inherit; transform: rotate(45deg) }
+.eveil { position: absolute; left: 50%; top: 60%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 0 2px #ffc44d, 0 0 26px 9px rgba(255, 196, 77, .6); animation: eveil 1.5s ease-in-out infinite alternate }
+.rise { animation: rise .7s var(--out) backwards }
+.pop { animation: pop .5s var(--spring) backwards }
+.fade { animation: fade .5s ease backwards }
+.mot { display: inline-block; white-space: pre; animation: mot .75s var(--out) backwards }
 .float { animation: floatY 3.6s ease-in-out infinite alternate }
-.env { animation: envIn .7s .25s var(--spring) both, floatY 2.6s 1s ease-in-out infinite alternate }
+.flotte { animation: flotte 5.2s ease-in-out infinite alternate }
+.env { animation: envIn .7s .25s var(--spring) backwards, floatY 2.6s 1s ease-in-out infinite alternate }
 .flip { perspective: 700px }
-.flip-in { transform-style: preserve-3d; transition: transform .7s var(--spring) }
+.flip-in { transform-style: preserve-3d; transition: transform .8s var(--spring) }
 .flip[data-open] .flip-in { transform: rotateY(180deg) }
 .flip-side { backface-visibility: hidden; -webkit-backface-visibility: hidden }
 .flip-back { transform: rotateY(180deg) }
 .shake { animation: shakeP 1.9s ease-in-out infinite }
-.paper { background: linear-gradient(175deg, #fffaf0, #fbeed6); color: #33244a; padding: 1.3rem 1.5rem 1.4rem; border-radius: 6px 8px 7px 9px; box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 34px -10px rgba(8, 5, 36, .6); transform: rotate(-1.6deg); max-width: 21rem; animation: paperIn .8s var(--spring) both; background-image: linear-gradient(90deg, transparent 49.8%, rgba(120, 90, 50, .1) 50%, transparent 50.3%), linear-gradient(transparent 49.7%, rgba(120, 90, 50, .1) 50%, transparent 50.4%), linear-gradient(175deg, #fffaf0, #fbeed6) }
+.paper { background: linear-gradient(175deg, #fffaf0, #fbeed6); color: #33244a; padding: 1.4rem 1.6rem 1.5rem; border-radius: 5px 7px 6px 8px; box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 22px 40px -12px rgba(8, 5, 36, .6); transform: rotate(-1.6deg); max-width: 21rem; animation: paperIn .9s var(--spring) backwards; background-image: linear-gradient(90deg, transparent 49.8%, rgba(120, 90, 50, .1) 50%, transparent 50.3%), linear-gradient(transparent 49.7%, rgba(120, 90, 50, .1) 50%, transparent 50.4%), linear-gradient(175deg, #fffaf0, #fbeed6) }
 .sway { transform-origin: 50% 98%; animation: swayP 3.4s ease-in-out infinite alternate }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
-.seek { appearance: none; -webkit-appearance: none; height: 28px; background: transparent; display: block }
-.seek::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, #ffc531 var(--k), var(--rail, rgba(255, 255, 255, .28)) var(--k)) }
-.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .3) }
-.seek::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, #ffc531 var(--k), var(--rail, rgba(255, 255, 255, .28)) var(--k)) }
-.seek::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
+.seek { appearance: none; -webkit-appearance: none; height: 34px; background: transparent; display: block }
+.seek::-webkit-slider-runnable-track { height: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--fillk, var(--ink)) var(--k), var(--rail, rgba(255, 255, 255, .28)) var(--k)) }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(20, 10, 50, .2), 0 6px 16px -4px rgba(20, 10, 50, .35) }
+.seek::-moz-range-track { height: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--fillk, var(--ink)) var(--k), var(--rail, rgba(255, 255, 255, .28)) var(--k)) }
+.seek::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff }

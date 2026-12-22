@@ -58,7 +58,6 @@ export class Show {
     void v.play().catch(() => { if (run === this.run && this.state === 'play') this.soft = performance.now() - this.t * 1000 })
     const f = () => { if (this.state !== 'play' || run !== this.run) return; const c = this.clip!; this.t = this.soft ? (performance.now() - this.soft) / 1000 : v.currentTime; this.gap = this.t >= c.dur; if ((this.soft && this.t >= c.all) || v.ended) { void this.go(this.i + 1); return } this.hit(); this.tm = window.setTimeout(f, 40) }; clearTimeout(this.tm); this.tm = window.setTimeout(f, 40)
   }
-  jump(d: 1 | -1) { if (this.state === 'end') return; void this.go(Math.max(0, Math.min(this.lines.length - 1, this.i + d))) }
   get total() { return this.est.reduce((a, b) => a + b, 0) }
   get done() { return this.est.slice(0, Math.max(0, this.i)).reduce((a, b) => a + b, 0) + (this.state === 'end' ? 0 : Math.min(this.t, this.est[this.i] ?? 0)) }
   get progress() { return this.state === 'end' ? 1 : Math.min(1, this.done / this.total) }

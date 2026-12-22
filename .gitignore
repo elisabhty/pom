@@ -12,3 +12,4 @@ art-src/voice/*.src
 /public/voix
 /voix
 __pycache__
+/hd

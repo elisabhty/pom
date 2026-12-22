@@ -22,10 +22,11 @@ function tuft(rgb: string, night: boolean) {
   }
   const o = g.createRadialGradient(0, 0, 0, 0, 0, 20); o.addColorStop(0, 'rgba(255,255,255,1)'); o.addColorStop(0.4, 'rgba(255,252,240,.9)'); o.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = o; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); cache.set(key, c); return c
 }
-export function Aigrette({ list, size, night, live, mark, burst, onPick, label }: { list: Proof[]; size: number; night: boolean; live: boolean; mark: string | null; burst: number; onPick: (p: Proof | null) => void; label: string }) {
-  const cv = useRef<HTMLCanvasElement>(null); const q = useRef({ list, size, night, live, mark, burst: 0, onPick }); q.current.list = list; q.current.size = size; q.current.night = night; q.current.live = live; q.current.onPick = onPick
+/** Elle flotte entre le titre (« roof ») et l'action (« floor »), aussi grande que la place le permet. */
+export function Aigrette({ list, size, night, live, mark, burst, onPick, label, roof, floor }: { list: Proof[]; size: number; night: boolean; live: boolean; mark: string | null; burst: number; onPick: (p: Proof | null) => void; label: string; roof: number; floor: number }) {
+  const cv = useRef<HTMLCanvasElement>(null); const q = useRef({ list, size, night, live, mark, burst: 0, onPick, roof, floor }); if (floor) { q.current.roof = roof; q.current.floor = floor } q.current.list = list; q.current.size = size; q.current.night = night; q.current.live = live; q.current.onPick = onPick
   if (q.current.mark !== mark) q.current.mark = mark
-  const S = useRef({ ry: 0.4, rx: -0.18, vy: 0.0022, vx: 0, drag: null as null | { x: number; y: number; t: number; m: number }, born: new Map<string, number>(), t0: 0, bt: 0, last: 0 })
+  const S = useRef({ ry: 0.4, rx: -0.18, vy: 0.0022, vx: 0, drag: null as null | { x: number; y: number; t: number; m: number }, born: new Map<string, number>(), t0: 0, bt: 0, last: 0, R: 0, cy: 0 })
   useEffect(() => { if (burst) S.current.bt = performance.now() }, [burst])
   useEffect(() => {
     const c = cv.current!, g = c.getContext('2d')!; let raf = 0, dead = false, pts = sphere(size), ord = order(size); const still = reduced(); const s = S.current; list.forEach((p) => s.born.set(p.id, -1))
@@ -33,7 +34,7 @@ export function Aigrette({ list, size, night, live, mark, burst, onPick, label }
       raf = 0; if (dead) return; const o = q.current; const W = c.clientWidth, H = c.clientHeight, d = Math.min(2.5, devicePixelRatio || 1); if (!W) { raf = requestAnimationFrame(draw); return } if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d) }
       if (pts.length !== o.size) { pts = sphere(o.size); ord = order(o.size) }
       const dt = Math.min(50, now - s.last || 16); s.last = now; if (!s.drag) { s.ry += s.vy * dt * 0.06 * (still ? 0 : 1); s.rx += s.vx * dt * 0.06; s.vx *= 0.94; s.vy += (0.004 - s.vy) * 0.02; s.rx += (-0.16 - s.rx) * 0.004 * (dt / 16) }
-      const cx = W / 2, cy = W * 0.5, R = W * 0.36, cyR = Math.cos(s.ry), syR = Math.sin(s.ry), cxR = Math.cos(s.rx), sxR = Math.sin(s.rx); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); const ink = o.night ? '255,244,224' : '255,255,255'
+      const room = o.floor ? o.floor - o.roof : H * 0.62, tR = Math.max(56, Math.min(W * 0.36, room / 2.42)), tY = o.floor ? o.roof + tR * 1.2 + Math.min(26, Math.max(0, room - tR * 2.42) * 0.3) : H * 0.4; const ea = s.R ? 1 - Math.exp(-dt / 260) : 1; s.R += (tR - s.R) * ea; s.cy += (tY - s.cy) * ea; const cx = W / 2, cy = s.cy, R = s.R, cyR = Math.cos(s.ry), syR = Math.sin(s.ry), cxR = Math.cos(s.rx), sxR = Math.sin(s.rx); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); const ink = o.night ? '255,244,224' : '255,255,255'
       // la tige descend jusqu'à la prairie
       const [s1, s2, s3] = o.night ? ['#54705a', '#7f9a78', '#3d5650'] : ['#6b9a48', '#a5c877', '#4f7d38'], lw = Math.max(5, W * 0.02); g.lineCap = 'round'; for (const [col, dx, k] of [[s3, 0.9, 1], [s1, 0, 0.82], [s2, -1.1, 0.26]] as const) { g.strokeStyle = col; g.lineWidth = lw * k; g.beginPath(); g.moveTo(cx + dx, cy + R * 0.1); g.bezierCurveTo(cx + 4 + dx, cy + R * 1.2, cx - W * 0.05 + dx, cy + R * 1.8, cx - W * 0.02 + dx, H + 8); g.stroke() }
       const bt = s.bt ? (now - s.bt) / 1000 : -1; if (bt > 3.4) s.bt = 0
@@ -55,12 +56,12 @@ export function Aigrette({ list, size, night, live, mark, burst, onPick, label }
       if (o.live || s.bt) raf = requestAnimationFrame(draw); else setTimeout(() => { if (!dead && !raf) raf = requestAnimationFrame(draw) }, 240)
     }
     raf = requestAnimationFrame(draw)
-    const hitAt = (e: PointerEvent) => { const b = c.getBoundingClientRect(), k = c.clientWidth / b.width, X = (e.clientX - b.left) * k, Y = (e.clientY - b.top) * k, W = c.clientWidth, cx = W / 2, cy = W * 0.5, R = W * 0.36; let best: Proof | null = null, bd = 1e9; const o = q.current; o.list.forEach((p, n) => { const [x, y, z] = pts[ord[n]] ?? [0, 0, -1]; const x1 = x * Math.cos(s.ry) + z * Math.sin(s.ry), z1 = -x * Math.sin(s.ry) + z * Math.cos(s.ry), y1 = y * Math.cos(s.rx) - z1 * Math.sin(s.rx), z2 = y * Math.sin(s.rx) + z1 * Math.cos(s.rx); const pr = 1 + z2 * 0.14, dd = Math.hypot(cx + x1 * R * pr - X, cy + y1 * R * pr - Y) - z2 * 14; if (dd < bd) { bd = dd; best = p } }); return bd < 34 ? best : null }
+    const hitAt = (e: PointerEvent) => { const b = c.getBoundingClientRect(), k = c.clientWidth / b.width, X = (e.clientX - b.left) * k, Y = (e.clientY - b.top) * k, W = c.clientWidth, cx = W / 2, cy = s.cy, R = s.R; let best: Proof | null = null, bd = 1e9; const o = q.current; o.list.forEach((p, n) => { const [x, y, z] = pts[ord[n]] ?? [0, 0, -1]; const x1 = x * Math.cos(s.ry) + z * Math.sin(s.ry), z1 = -x * Math.sin(s.ry) + z * Math.cos(s.ry), y1 = y * Math.cos(s.rx) - z1 * Math.sin(s.rx), z2 = y * Math.sin(s.rx) + z1 * Math.cos(s.rx); const pr = 1 + z2 * 0.14, dd = Math.hypot(cx + x1 * R * pr - X, cy + y1 * R * pr - Y) - z2 * 14; if (dd < bd) { bd = dd; best = p } }); return bd < 34 ? best : null }
     const dn = (e: PointerEvent) => { s.drag = { x: e.clientX, y: e.clientY, t: performance.now(), m: 0 }; c.setPointerCapture?.(e.pointerId) }
     const mv = (e: PointerEvent) => { const a = s.drag; if (!a) return; const dx = e.clientX - a.x, dy = e.clientY - a.y; a.x = e.clientX; a.y = e.clientY; a.m += Math.abs(dx) + Math.abs(dy); const k = 2.6 / c.clientWidth; s.ry += dx * k; s.rx = Math.max(-1.1, Math.min(1.1, s.rx - dy * k * 0.7)); s.vy = dx * k * 0.9; s.vx = -dy * k * 0.4 }
     const up = (e: PointerEvent) => { const a = s.drag; s.drag = null; if (a && a.m < 8) q.current.onPick(hitAt(e)) }
     c.addEventListener('pointerdown', dn); c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', () => { s.drag = null })
     return () => { dead = true; cancelAnimationFrame(raf) }
   }, []) // eslint-disable-line
-  return <canvas ref={cv} role="img" aria-label={label} className="block h-full w-full" style={{ touchAction: 'pan-y' }} />
+  return <><i aria-hidden className="absolute left-[48%] -translate-x-1/2" style={{ top: 'calc(100% - 3px)', height: '90%', width: 'max(5px, 2%)', background: night ? 'linear-gradient(90deg,#7f9a78,#54705a 45%,#3d5650)' : 'linear-gradient(90deg,#a5c877,#6b9a48 45%,#4f7d38)' }} /><canvas ref={cv} role="img" aria-label={label} className="block h-full w-full" style={{ touchAction: 'pan-y' }} /></>
 }

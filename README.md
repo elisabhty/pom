@@ -34,10 +34,28 @@ Le texte est composé sur l'appareil à partir d'une banque de phrases et de ce 
 | `src/voice` | La voix sur l'appareil, le ralenti, le mixage, la lecture |
 | `src/flows` | Les parcours : première fois, minute, souffle, soir, doute, appel |
 | `src/screens`, `src/sheets` | Les trois étages (vœux, aujourd'hui, preuves) et les feuilles |
-| `src/ui` | Le décor unique et sa caméra, Pom animé (WebGL), l'aigrette en 3D |
+| `src/ui` | Le décor unique et sa caméra, Pom animé (WebGL), l'aigrette en 3D, les bulles, les galets, les mots faits de graines |
 | `scripts/voix` | Enregistrer la banque, la vérifier par reconnaissance vocale, poser le débit |
-| `scripts/*.py`, `art-src` | Images, ambiances et musique |
+| `scripts/*.py`, `art-src` | Images (agrandies puis découpées), aperçus, icône, ambiances et musique |
 | `tests` | Mots, apprentissage, histoires, souffle |
+
+## L'interface
+
+Le ciel est la page. Quelques règles, à garder quand on ajoute un écran :
+
+- **Une phrase dans le ciel, une action en bas.** Pas de panneau dans les parcours, jamais plus d'un bouton plein par écran.
+- **Pom parle en droit, la personne en italique** (classe `mots`). Une seule police à empattements, sans gras ; le reste est dans la police d'Apple.
+- **Pom n'est jamais coupé** : `useFit(bas, haut)` lui donne la place qui reste entre la phrase et l'action, et l'efface quand il n'y en a plus.
+- **Le doré veut dire « allumé »** : une graine gagnée, un choix fait, l'avancée d'une écoute.
+- **Le verre s'anime lui-même** (`rise` sur l'élément `glass`, pas sur son parent) : fondre le groupe éteindrait son flou.
+- **Rien n'apparaît ni ne disparaît d'un coup** : `Say`, `Sous`, `Fuite` et `useSortie` s'en chargent.
+- **Les bords** : Safari prolonge la page sous ses barres avec la couleur du bord. Un écran plein annonce la sienne avec `useBord`.
+
+Les classes `jour` et `nuit` règlent l'encre et le verre selon le décor, `dedans` selon le réglage clair ou sombre du téléphone.
+
+### Refaire les images
+
+`scripts/agrandit.py` agrandit `art-src` quatre fois sur le processeur, puis `monde.py`, `pom_hd.py` et `objets_hd.py` en tirent les images de l'appli. Ensuite `apercus.py` (les paysages flous du premier affichage). `bulle.py`, `galet.py` et `humeurs.py` calculent les bulles, les galets et les quatre petits Pom ; `vitrine.py`, l'icône et l'image d'aperçu du lien.
 
 ## Changer une phrase
 
@@ -59,6 +77,8 @@ Vœux, preuves, peurs, humeurs, photos et voix restent sur l'appareil. Le micro 
 ## Crédits
 
 Voix : [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) de Kyutai (CC BY 4.0), Estelle en français, une voix du corpus VCTK en anglais. Conversion pour le navigateur : [justdataplz/pocket-tts-web](https://huggingface.co/justdataplz/pocket-tts-web). Musique et ambiances calculées pour Pom.
+
+Polices : [Newsreader](https://github.com/productiontype/Newsreader) et [Inter](https://github.com/rsms/inter) (licence OFL). Agrandissement des images : [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3).
 
 ## TestFlight
 
